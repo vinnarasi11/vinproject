@@ -1,0 +1,1348 @@
+import DashboardContent from "./DashboardContent";
+
+export const instant = false;
+
+export default function DashboardPage() {
+  return <DashboardContent />;
+}
+
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import Link from "next/link";
+
+import {
+  Plus,
+  Search,
+  CalendarDays,
+  MapPin,
+  Pencil,
+  Copy,
+  Archive,
+  Trash2,
+  Eye,
+  Send,
+  Mail,
+  Users,
+  RotateCcw,
+  Globe,
+  GlobeLock,
+  LayoutTemplate,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Share2,
+  X,
+} from "lucide-react";
+
+import { toast } from "sonner";
+
+import { useAuthStore } from "@/stores/auth.store";
+
+import { useInvitationStore } from "@/stores/invitation.store";
+
+import { useRSVPStore } from "@/stores/rsvp.store";
+
+import { templates } from "@/data/templates";
+
+import { eventDetailsSchema } from "@/schemas/invitation";
+
+import ShareInvitation from "@/components/invitations/ShareInvitation";
+
+import type {
+  Invitation,
+  InvitationStatus,
+} from "@/types/invitation";
+
+// ======================================================
+// TYPES
+// ======================================================
+
+type FilterStatus =
+  | "all"
+  | InvitationStatus;
+
+const filters: {
+  label: string;
+  value: FilterStatus;
+}[] = [
+  {
+    label: "All Invitations",
+    value: "all",
+  },
+  {
+    label: "Drafts",
+    value: "draft",
+  },
+  {
+    label: "Published",
+    value: "published",
+  },
+  {
+    label: "Archived",
+    value: "archived",
+  },
+];
+
+// ======================================================
+// STATUS CONFIGURATION
+// ======================================================
+
+const statusConfig = {
+  draft: {
+    label: "Draft",
+    className:
+      "bg-amber-50 text-amber-700 border-amber-200",
+    icon: Clock,
+  },
+
+  published: {
+    label: "Published",
+    className:
+      "bg-emerald-50 text-emerald-700 border-emerald-200",
+    icon: CheckCircle2,
+  },
+
+  archived: {
+    label: "Archived",
+    className:
+      "bg-gray-100 text-gray-600 border-gray-200",
+    icon: Archive,
+  },
+};
+
+// ======================================================
+// DATE FORMATTER
+// ======================================================
+
+function formatDate(date: string) {
+  if (!date) {
+    return "Date not selected";
+  }
+
+  const parsed = new Date(
+    `${date}T00:00:00Z`
+  );
+
+  if (Number.isNaN(parsed.getTime())) {
+    return date;
+  }
+
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsed);
+}
+
+// ======================================================
+// MAIN PAGE
+// ======================================================
+
+export default function InvitationsPage() {
+  const user = useAuthStore(
+    (state) => state.user
+  );
+
+  const invitations = useInvitationStore(
+    (state) => state.invitations
+  );
+
+  const deleteInvitation = useInvitationStore(
+    (state) => state.deleteInvitation
+  );
+
+  const duplicateInvitation = useInvitationStore(
+    (state) => state.duplicateInvitation
+  );
+
+  const archiveInvitation = useInvitationStore(
+    (state) => state.archiveInvitation
+  );
+
+  const restoreInvitation = useInvitationStore(
+    (state) => state.restoreInvitation
+  );
+
+  const publishInvitation = useInvitationStore(
+    (state) => state.publishInvitation
+  );
+
+  const unpublishInvitation = useInvitationStore(
+    (state) => state.unpublishInvitation
+  );
+
+  const responses = useRSVPStore(
+    (state) => state.responses
+  );
+
+  // ====================================================
+  // LOCAL STATE
+  // ====================================================
+
+  const [search, setSearch] =
+    useState("");
+
+  const [status, setStatus] =
+    useState<FilterStatus>("all");
+
+  const [sharingId, setSharingId] =
+    useState<string | null>(null);
+
+  const [deleteTarget, setDeleteTarget] =
+    useState<Invitation | null>(null);
+
+  // ====================================================
+  // RESTORE RSVP DATA
+  // ====================================================
+
+  useEffect(() => {
+    void useRSVPStore.persist.rehydrate();
+  }, []);
+
+  // ====================================================
+  // OWNER-BASED INVITATIONS
+  // ====================================================
+
+  const myInvitations = invitations
+    .filter(
+      (invitation) =>
+        invitation.ownerId === user?.id
+    )
+    .sort(
+      (a, b) =>
+        Date.parse(b.updatedAt) -
+        Date.parse(a.updatedAt)
+    );
+
+  // ====================================================
+  // INVITATION COUNTS
+  // ====================================================
+
+  const totalCount =
+    myInvitations.length;
+
+  const draftCount = myInvitations.filter(
+    (item) => item.status === "draft"
+  ).length;
+
+  const publishedCount = myInvitations.filter(
+    (item) => item.status === "published"
+  ).length;
+
+  const archivedCount = myInvitations.filter(
+    (item) => item.status === "archived"
+  ).length;
+
+  // ====================================================
+  // SEARCH AND FILTER
+  // ====================================================
+
+  const filteredInvitations =
+    myInvitations.filter((invitation) => {
+      const query =
+        search.trim().toLowerCase();
+
+      const matchesSearch =
+        invitation.details.title
+          .toLowerCase()
+          .includes(query) ||
+
+        invitation.details.hostName
+          .toLowerCase()
+          .includes(query) ||
+
+        invitation.details.venue
+          .toLowerCase()
+          .includes(query);
+
+      const matchesStatus =
+        status === "all" ||
+        invitation.status === status;
+
+      return (
+        matchesSearch &&
+        matchesStatus
+      );
+    });
+
+  // ====================================================
+  // SELECTED SHARING INVITATION
+  // ====================================================
+
+  const sharingInvitation =
+    myInvitations.find(
+      (item) =>
+        item.id === sharingId &&
+        item.status === "published"
+    );
+
+  // ====================================================
+  // RSVP STATISTICS
+  // ====================================================
+
+  function getRSVPStats(
+    invitationId: string
+  ) {
+    const invitationResponses =
+      responses.filter(
+        (item) =>
+          item.invitationId === invitationId
+      );
+
+    return {
+      total:
+        invitationResponses.length,
+
+      attending:
+        invitationResponses.filter(
+          (item) =>
+            item.status === "attending"
+        ).length,
+
+      maybe:
+        invitationResponses.filter(
+          (item) =>
+            item.status === "maybe"
+        ).length,
+
+      declined:
+        invitationResponses.filter(
+          (item) =>
+            item.status === "declined"
+        ).length,
+
+      guests:
+        invitationResponses
+          .filter(
+            (item) =>
+              item.status === "attending"
+          )
+          .reduce(
+            (total, item) =>
+              total + item.guestCount,
+            0
+          ),
+    };
+  }
+
+  // ====================================================
+  // DUPLICATE INVITATION
+  // ====================================================
+
+  function handleDuplicate(id: string) {
+    if (!user) return;
+
+    try {
+      const duplicated =
+        duplicateInvitation(id, user.id);
+
+      if (!duplicated) {
+        toast.error(
+          "Unable to duplicate invitation"
+        );
+
+        return;
+      }
+
+      toast.success(
+        "Invitation duplicated successfully"
+      );
+    } catch {
+      toast.error(
+        "Unable to duplicate invitation"
+      );
+    }
+  }
+
+  // ====================================================
+  // PUBLISH INVITATION
+  // ====================================================
+
+  function handlePublish(
+    invitation: Invitation
+  ) {
+    if (
+      !user ||
+      invitation.ownerId !== user.id ||
+      invitation.status !== "draft"
+    ) {
+      return;
+    }
+
+    const selectedTemplate =
+      templates.find(
+        (item) =>
+          item.id === invitation.templateId
+      );
+
+    if (!selectedTemplate) {
+      toast.error(
+        "Please select a valid template"
+      );
+
+      return;
+    }
+
+    const validation =
+      eventDetailsSchema.safeParse(
+        invitation.details
+      );
+
+    if (!validation.success) {
+      toast.error(
+        validation.error.issues[0]
+          ?.message ||
+          "Complete the event details before publishing"
+      );
+
+      return;
+    }
+
+    try {
+      publishInvitation(
+        invitation.id,
+        user.id
+      );
+
+      toast.success(
+        "Invitation published successfully"
+      );
+
+      setSharingId(invitation.id);
+    } catch {
+      toast.error(
+        "Unable to publish invitation"
+      );
+    }
+  }
+
+  // ====================================================
+  // UNPUBLISH INVITATION
+  // ====================================================
+
+  function handleUnpublish(id: string) {
+    if (!user) return;
+
+    const confirmed = window.confirm(
+      "Unpublish this invitation? Guests will no longer be able to open it."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      unpublishInvitation(id, user.id);
+
+      if (sharingId === id) {
+        setSharingId(null);
+      }
+
+      toast.success(
+        "Invitation moved back to drafts"
+      );
+    } catch {
+      toast.error(
+        "Unable to unpublish invitation"
+      );
+    }
+  }
+
+  // ====================================================
+  // ARCHIVE INVITATION
+  // ====================================================
+
+  function handleArchive(id: string) {
+    if (!user) return;
+
+    const confirmed = window.confirm(
+      "Archive this invitation?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      archiveInvitation(id, user.id);
+
+      if (sharingId === id) {
+        setSharingId(null);
+      }
+
+      toast.success(
+        "Invitation archived"
+      );
+    } catch {
+      toast.error(
+        "Unable to archive invitation"
+      );
+    }
+  }
+
+  // ====================================================
+  // RESTORE INVITATION
+  // ====================================================
+
+  function handleRestore(id: string) {
+    if (!user) return;
+
+    try {
+      restoreInvitation(id, user.id);
+
+      toast.success(
+        "Invitation restored to drafts"
+      );
+    } catch {
+      toast.error(
+        "Unable to restore invitation"
+      );
+    }
+  }
+
+  // ====================================================
+  // DELETE INVITATION
+  // ====================================================
+
+  function handleDelete() {
+    if (!user || !deleteTarget) {
+      return;
+    }
+
+    try {
+      deleteInvitation(
+        deleteTarget.id,
+        user.id
+      );
+
+      if (
+        sharingId === deleteTarget.id
+      ) {
+        setSharingId(null);
+      }
+
+      setDeleteTarget(null);
+
+      toast.success(
+        "Invitation deleted successfully"
+      );
+    } catch {
+      toast.error(
+        "Unable to delete invitation"
+      );
+    }
+  }
+
+  // ====================================================
+  // DASHBOARD STATISTICS
+  // ====================================================
+
+  const stats = [
+    {
+      label: "Total Invitations",
+      value: totalCount,
+      icon: Mail,
+      iconClass:
+        "bg-violet-100 text-violet-600",
+    },
+
+    {
+      label: "Drafts",
+      value: draftCount,
+      icon: Pencil,
+      iconClass:
+        "bg-amber-100 text-amber-600",
+    },
+
+    {
+      label: "Published",
+      value: publishedCount,
+      icon: Globe,
+      iconClass:
+        "bg-emerald-100 text-emerald-600",
+    },
+
+    {
+      label: "Archived",
+      value: archivedCount,
+      icon: Archive,
+      iconClass:
+        "bg-gray-100 text-gray-600",
+    },
+  ];
+
+  // ====================================================
+  // PAGE UI
+  // ====================================================
+
+  return (
+    <main className="space-y-8">
+
+      {/* ============================================= */}
+      {/* PAGE HEADER */}
+      {/* ============================================= */}
+
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet-600">
+            Invitation Management
+          </p>
+
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-900">
+            My Invitations
+          </h1>
+
+          <p className="mt-2 text-sm leading-6 text-gray-500">
+            Create, manage, publish and share your
+            beautiful digital invitations.
+          </p>
+        </div>
+
+        <Link
+          href="/dashboard/create"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+        >
+          <Plus size={19} />
+
+          Create Invitation
+        </Link>
+
+      </div>
+
+      {/* ============================================= */}
+      {/* STATISTICS CARDS */}
+      {/* ============================================= */}
+
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+
+          return (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-3">
+
+                <p className="text-xs font-medium text-gray-500 sm:text-sm">
+                  {stat.label}
+                </p>
+
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${stat.iconClass}`}
+                >
+                  <Icon size={19} />
+                </div>
+
+              </div>
+
+              <h2 className="mt-5 text-3xl font-semibold text-gray-900">
+                {stat.value}
+              </h2>
+            </div>
+          );
+        })}
+
+      </div>
+
+      {/* ============================================= */}
+      {/* SEARCH AND FILTERS */}
+      {/* ============================================= */}
+
+      <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+
+          <div className="flex flex-wrap gap-2">
+
+            {filters.map((filter) => (
+              <button
+                key={filter.value}
+                type="button"
+                onClick={() =>
+                  setStatus(filter.value)
+                }
+                className={`rounded-xl px-4 py-2.5 text-xs font-medium transition ${
+                  status === filter.value
+                    ? "bg-violet-600 text-white"
+                    : "bg-gray-50 text-gray-600 hover:bg-violet-50 hover:text-violet-600"
+                }`}
+              >
+                {filter.label}
+              </button>
+            ))}
+
+          </div>
+
+          <div className="relative w-full xl:max-w-xs">
+
+            <Search
+              size={18}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+
+            <input
+              type="search"
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+              placeholder="Search invitations..."
+              aria-label="Search invitations"
+              className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm text-gray-700 outline-none transition focus:border-violet-500"
+            />
+
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* ============================================= */}
+      {/* RESULTS HEADER */}
+      {/* ============================================= */}
+
+      <div className="flex items-center justify-between">
+
+        <h2 className="text-lg font-semibold text-gray-800">
+          Your Invitations
+        </h2>
+
+        <p className="text-xs text-gray-500">
+          {filteredInvitations.length}{" "}
+          {filteredInvitations.length === 1
+            ? "invitation"
+            : "invitations"}
+        </p>
+
+      </div>
+
+      {/* ============================================= */}
+      {/* EMPTY STATE */}
+      {/* ============================================= */}
+
+      {filteredInvitations.length === 0 && (
+        <section className="rounded-3xl border border-dashed border-violet-200 bg-white px-6 py-16 text-center">
+
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-violet-50">
+
+            <LayoutTemplate
+              size={42}
+              className="text-violet-400"
+            />
+
+          </div>
+
+          <h2 className="mt-6 text-xl font-semibold text-gray-800">
+
+            {totalCount === 0
+              ? "Create Your First Invitation"
+              : "No Invitations Found"}
+
+          </h2>
+
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-gray-500">
+
+            {totalCount === 0
+              ? "Choose a beautiful template and create an unforgettable digital invitation for your special occasion."
+              : "Try changing your search or selecting another invitation status."}
+
+          </p>
+
+          {totalCount === 0 ? (
+            <Link
+              href="/dashboard/create"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white"
+            >
+              <Plus size={18} />
+
+              Create Invitation
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setStatus("all");
+              }}
+              className="mt-7 rounded-xl border border-violet-200 px-6 py-3 text-sm font-medium text-violet-700"
+            >
+              Clear Filters
+            </button>
+          )}
+
+        </section>
+      )}
+
+      {/* ============================================= */}
+      {/* INVITATION CARDS */}
+      {/* ============================================= */}
+
+      <div className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
+
+        {filteredInvitations.map(
+          (invitation) => {
+            const template =
+              templates.find(
+                (item) =>
+                  item.id ===
+                  invitation.templateId
+              );
+
+            const config =
+              statusConfig[
+                invitation.status
+              ];
+
+            const StatusIcon =
+              config.icon;
+
+            const rsvp =
+              getRSVPStats(
+                invitation.id
+              );
+
+            return (
+              <article
+                key={invitation.id}
+                className="flex flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition hover:shadow-md"
+              >
+
+                {/* TEMPLATE COVER */}
+
+                <div
+                  className="relative flex min-h-[210px] items-center justify-center overflow-hidden px-6 py-8 text-center"
+                  style={{
+                    backgroundColor:
+                      invitation.design
+                        .backgroundColor,
+
+                    color:
+                      invitation.design
+                        .textColor,
+                  }}
+                >
+
+                  {invitation.design.coverImage && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-cover bg-center opacity-25"
+                      style={{
+                        backgroundImage:
+                          `url("${invitation.design.coverImage}")`,
+                      }}
+                    />
+                  )}
+
+                  <div
+                    className="absolute inset-4 rounded-2xl border opacity-40"
+                    style={{
+                      borderColor:
+                        invitation.design
+                          .primaryColor,
+                    }}
+                  />
+
+                  <div className="absolute right-5 top-5">
+
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-semibold ${config.className}`}
+                    >
+                      <StatusIcon size={12} />
+
+                      {config.label}
+                    </span>
+
+                  </div>
+
+                  <div className="relative mt-5">
+
+                    <p className="text-[10px] font-medium uppercase tracking-[0.2em]">
+                      You Are Invited
+                    </p>
+
+                    <h2
+                      className="mt-4 break-words text-3xl leading-tight"
+                      style={{
+                        fontFamily:
+                          invitation.design
+                            .fontFamily,
+                      }}
+                    >
+                      {invitation.details.title ||
+                        "Untitled Invitation"}
+                    </h2>
+
+                    <p className="mt-4 text-xs opacity-80">
+                      {formatDate(
+                        invitation.details.date
+                      )}
+                    </p>
+
+                  </div>
+
+                </div>
+
+                {/* INVITATION INFORMATION */}
+
+                <div className="flex flex-1 flex-col p-5">
+
+                  <div className="flex items-start justify-between gap-3">
+
+                    <div className="min-w-0">
+
+                      <h3 className="truncate text-lg font-semibold text-gray-900">
+                        {invitation.details.title ||
+                          "Untitled Invitation"}
+                      </h3>
+
+                      <p className="mt-1 text-xs text-gray-500">
+                        {template?.name ||
+                          "Custom Template"}
+                      </p>
+
+                    </div>
+
+                    <span className="rounded-lg bg-violet-50 px-3 py-1.5 text-[10px] font-medium capitalize text-violet-700">
+
+                      {invitation.category}
+
+                    </span>
+
+                  </div>
+
+                  {/* EVENT DATE AND VENUE */}
+
+                  <div className="mt-5 space-y-3">
+
+                    <div className="flex items-center gap-3 text-sm text-gray-500">
+
+                      <CalendarDays
+                        size={17}
+                        className="shrink-0 text-violet-500"
+                      />
+
+                      {formatDate(
+                        invitation.details.date
+                      )}
+
+                    </div>
+
+                    <div className="flex items-start gap-3 text-sm text-gray-500">
+
+                      <MapPin
+                        size={17}
+                        className="shrink-0 text-violet-500"
+                      />
+
+                      <span className="break-words">
+
+                        {invitation.details.venue ||
+                          "Venue not selected"}
+
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                  {/* RSVP STATISTICS */}
+
+                  <div className="mt-6 rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
+
+                    <div className="mb-4 flex items-center justify-between">
+
+                      <div className="flex items-center gap-2">
+
+                        <Users
+                          size={16}
+                          className="text-violet-600"
+                        />
+
+                        <p className="text-xs font-semibold text-gray-700">
+                          Guest Responses
+                        </p>
+
+                      </div>
+
+                      <span className="text-xs font-semibold text-violet-700">
+                        {rsvp.total} RSVPs
+                      </span>
+
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 text-center">
+
+                      <div className="rounded-xl bg-white p-3">
+
+                        <CheckCircle2
+                          size={16}
+                          className="mx-auto text-emerald-500"
+                        />
+
+                        <p className="mt-2 text-lg font-semibold text-emerald-600">
+                          {rsvp.attending}
+                        </p>
+
+                        <p className="text-[10px] text-gray-500">
+                          Attending
+                        </p>
+
+                      </div>
+
+                      <div className="rounded-xl bg-white p-3">
+
+                        <Clock
+                          size={16}
+                          className="mx-auto text-amber-500"
+                        />
+
+                        <p className="mt-2 text-lg font-semibold text-amber-600">
+                          {rsvp.maybe}
+                        </p>
+
+                        <p className="text-[10px] text-gray-500">
+                          Maybe
+                        </p>
+
+                      </div>
+
+                      <div className="rounded-xl bg-white p-3">
+
+                        <XCircle
+                          size={16}
+                          className="mx-auto text-red-500"
+                        />
+
+                        <p className="mt-2 text-lg font-semibold text-red-600">
+                          {rsvp.declined}
+                        </p>
+
+                        <p className="text-[10px] text-gray-500">
+                          Declined
+                        </p>
+
+                      </div>
+
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-violet-100 pt-3">
+
+                      <p className="text-xs text-gray-500">
+                        Confirmed Guests
+                      </p>
+
+                      <p className="text-sm font-semibold text-violet-700">
+                        {rsvp.guests}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                  {/* PRIMARY ACTIONS */}
+
+                  <div className="mt-auto pt-6">
+
+                    {invitation.status === "draft" && (
+                      <div className="grid grid-cols-2 gap-3">
+
+                        <Link
+                          href={`/dashboard/create?id=${encodeURIComponent(invitation.id)}`}
+                          className="flex items-center justify-center gap-2 rounded-xl border border-violet-200 px-3 py-3 text-xs font-semibold text-violet-700 transition hover:bg-violet-50"
+                        >
+                          <Pencil size={15} />
+
+                          Edit
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handlePublish(
+                              invitation
+                            )
+                          }
+                          className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-3 py-3 text-xs font-semibold text-white transition hover:bg-violet-700"
+                        >
+                          <Send size={15} />
+
+                          Publish
+                        </button>
+
+                      </div>
+                    )}
+
+                    {invitation.status === "published" && (
+                      <div className="grid grid-cols-2 gap-3">
+
+                        <Link
+                          href={`/invite/${encodeURIComponent(invitation.id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-2 rounded-xl border border-violet-200 px-3 py-3 text-xs font-semibold text-violet-700 transition hover:bg-violet-50"
+                        >
+                          <Eye size={16} />
+
+                          View
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSharingId(
+                              invitation.id
+                            )
+                          }
+                          className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-3 py-3 text-xs font-semibold text-white transition hover:bg-violet-700"
+                        >
+                          <Share2 size={15} />
+
+                          Share
+                        </button>
+
+                      </div>
+                    )}
+
+                    {invitation.status === "archived" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleRestore(
+                            invitation.id
+                          )
+                        }
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-200 px-4 py-3 text-xs font-semibold text-violet-700 transition hover:bg-violet-50"
+                      >
+                        <RotateCcw size={16} />
+
+                        Restore Invitation
+                      </button>
+                    )}
+
+                  </div>
+
+                  {/* SECONDARY ACTIONS */}
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4">
+
+                    <button
+                      type="button"
+                      title="Duplicate invitation"
+                      onClick={() =>
+                        handleDuplicate(
+                          invitation.id
+                        )
+                      }
+                      className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs text-gray-500 transition hover:bg-violet-50 hover:text-violet-600"
+                    >
+                      <Copy size={15} />
+
+                      Duplicate
+                    </button>
+
+                    {invitation.status === "published" && (
+                      <button
+                        type="button"
+                        title="Unpublish invitation"
+                        onClick={() =>
+                          handleUnpublish(
+                            invitation.id
+                          )
+                        }
+                        className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs text-amber-600 transition hover:bg-amber-50"
+                      >
+                        <GlobeLock size={15} />
+
+                        Unpublish
+                      </button>
+                    )}
+
+                    {invitation.status !== "archived" && (
+                      <button
+                        type="button"
+                        title="Archive invitation"
+                        onClick={() =>
+                          handleArchive(
+                            invitation.id
+                          )
+                        }
+                        className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs text-gray-500 transition hover:bg-gray-100"
+                      >
+                        <Archive size={15} />
+
+                        Archive
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      title="Delete invitation"
+                      onClick={() =>
+                        setDeleteTarget(
+                          invitation
+                        )
+                      }
+                      className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs text-red-500 transition hover:bg-red-50"
+                    >
+                      <Trash2 size={15} />
+
+                      Delete
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </article>
+            );
+          }
+        )}
+
+      </div>
+
+      {/* ============================================= */}
+      {/* SHARE INVITATION MODAL */}
+      {/* ============================================= */}
+
+      {sharingInvitation && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() =>
+            setSharingId(null)
+          }
+        >
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="share-dialog-title"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"
+            onClick={(event) =>
+              event.stopPropagation()
+            }
+          >
+
+            <div className="mb-5 flex items-center justify-between gap-4">
+
+              <div>
+
+                <h2
+                  id="share-dialog-title"
+                  className="text-xl font-semibold text-gray-900"
+                >
+                  Share Invitation
+                </h2>
+
+                <p className="mt-1 text-sm text-gray-500">
+                  {sharingInvitation.details.title}
+                </p>
+
+              </div>
+
+              <button
+                type="button"
+                aria-label="Close sharing dialog"
+                onClick={() =>
+                  setSharingId(null)
+                }
+                className="rounded-xl bg-gray-100 p-2 text-gray-500 transition hover:bg-gray-200"
+              >
+                <X size={20} />
+              </button>
+
+            </div>
+
+            <ShareInvitation
+              invitation={sharingInvitation}
+            />
+
+          </div>
+
+        </div>
+      )}
+
+      {/* ============================================= */}
+      {/* DELETE CONFIRMATION MODAL */}
+      {/* ============================================= */}
+
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onClick={() =>
+            setDeleteTarget(null)
+          }
+        >
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl"
+            onClick={(event) =>
+              event.stopPropagation()
+            }
+          >
+
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
+
+              <Trash2
+                size={28}
+                className="text-red-500"
+              />
+
+            </div>
+
+            <h2
+              id="delete-dialog-title"
+              className="mt-5 text-center text-xl font-semibold text-gray-900"
+            >
+              Delete Invitation?
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-7 text-gray-500">
+
+              Are you sure you want to delete{" "}
+
+              <strong className="text-gray-800">
+                {deleteTarget.details.title ||
+                  "this invitation"}
+              </strong>
+              ?
+
+              This action cannot be undone.
+
+            </p>
+
+            <div className="mt-7 grid grid-cols-2 gap-3">
+
+              <button
+                type="button"
+                onClick={() =>
+                  setDeleteTarget(null)
+                }
+                className="rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+              >
+                Delete Invitation
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      )}
+
+    </main>
+  );
+}
