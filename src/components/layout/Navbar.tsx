@@ -75,7 +75,7 @@ export default function Navbar() {
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700"
           >
             <LogIn size={17} />
-            Sign in
+            Sign in to get started
           </Link>
 
         </div>
@@ -137,7 +137,7 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-700"
             >
               <LogIn size={18} />
-              Sign in
+              Sign in to get started
             </Link>
 
           </div>

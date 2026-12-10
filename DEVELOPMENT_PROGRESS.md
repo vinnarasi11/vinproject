@@ -93,3 +93,9 @@ Migrations 013 through 017 were exercised against disposable embedded PostgreSQL
 - Eleven Vitest tests, ESLint, TypeScript typecheck, and the Next.js production build passed.
 - Playwright discovered the hosted and local authentication specifications. The hosted launcher returned its expected missing-configuration blocker.
 - The production build still reports the pre-existing workspace lockfile warning. Responsive smoke results above cover the public invitation and PIN screens. Authenticated editor and dashboard responsiveness still need hosted verification.
+
+### Dashboard navigation follow-up
+
+- Templates now opens inside the customer dashboard. Choosing a template opens Event Details in the dashboard editor.
+- Events lists saved details from the customer's invitations. Create event opens Event Details with an available template selected. Customers can change the template before the draft is saved.
+- The landing-page sign-in action reads “Sign in to get started.” The hosted Playwright specification includes the dashboard navigation flow and remains blocked by the test-project configuration.

@@ -8,6 +8,7 @@ interface Props {
   searchParams: Promise<{
     template?: string | string[];
     id?: string | string[];
+    step?: string | string[];
   }>;
 }
 
@@ -26,13 +27,18 @@ async function WizardContent({
       ? params.id
       : undefined;
 
+  const templates = await getTemplateCatalog();
+  const initialTemplate = template ?? (!id && params.step === "details"
+    ? (templates.find((item) => item.id === "lavender-dreams") ?? templates[0])?.id
+    : undefined);
+
   return (
-   <InvitationWizard
-  key={template || id}
-  initialTemplateId={template}
-  templates={await getTemplateCatalog()}
-  invitationId={template ? undefined : id}
-/>
+    <InvitationWizard
+      key={template || id || initialTemplate}
+      initialTemplateId={initialTemplate}
+      templates={templates}
+      invitationId={template ? undefined : id}
+    />
   );
 }
 

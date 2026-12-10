@@ -29,6 +29,7 @@ import type {
 
 interface TemplateGalleryProps {
   initialCategory?: string;
+  withinDashboard?: boolean;
   templates: InvitationTemplate[];
 }
 
@@ -69,6 +70,7 @@ const categoryLabels: Record<EventCategory, string> = {
 
 export default function TemplateGallery({
   initialCategory,
+  withinDashboard = false,
   templates,
 }: TemplateGalleryProps) {
   const router = useRouter();
@@ -115,9 +117,7 @@ export default function TemplateGallery({
     setLoadingTemplate(templateId);
 
     try {
-      const user = await getCurrentUser();
-
-      if (!user) {
+      if (!withinDashboard && !await getCurrentUser()) {
         toast.info("Please sign in to create an invitation.");
 
         router.push("/login");
@@ -785,12 +785,11 @@ export default function TemplateGallery({
 
                 </button>
 
-                <p className="mt-4 text-center text-xs
-                              text-gray-400">
-
-                  Sign in to personalize your invitation.
-
-                </p>
+                {!withinDashboard && (
+                  <p className="mt-4 text-center text-xs text-gray-500">
+                    Sign in to personalize your invitation.
+                  </p>
+                )}
 
               </div>
 

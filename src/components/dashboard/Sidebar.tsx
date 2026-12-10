@@ -35,7 +35,7 @@ const menu = [
   },
   {
     name: "Templates",
-    href: "/templates",
+    href: "/dashboard/templates",
     icon: LayoutTemplate,
     enabled: true,
   },
@@ -63,16 +63,6 @@ const menu = [
     icon: Settings,
     enabled: true,
   },
-  {
-  label: "Guests",
-  href: "/dashboard/guests",
-  icon: Users,
-},
-{
-  label: "Reminders",
-  href: "/dashboard/reminders",
-  icon: Bell,
-},
 ];
 
 export default function Sidebar() {
@@ -102,7 +92,7 @@ export default function Sidebar() {
     <aside className="flex w-full shrink-0 flex-col border-r border-violet-100 bg-white p-5 lg:min-h-screen lg:w-64">
 
       <Link
-        href="/"
+        href="/dashboard"
         className="mb-8 flex items-center gap-3"
       >
         <div className="rounded-xl bg-lavender p-2.5">
@@ -118,7 +108,7 @@ export default function Sidebar() {
       </Link>
 
       <Link
-        href="/templates"
+        href="/dashboard/create"
         className="mb-8 flex items-center justify-center gap-2 rounded-xl bg-primary-dark px-4 py-3.5 text-sm font-semibold text-white"
       >
         <Plus size={19} />

@@ -73,7 +73,7 @@ export default function DashboardPage() {
           </p>
 
           <Link
-            href="/templates"
+            href="/dashboard/templates"
             className="mt-7 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-primary-dark"
           >
             Create Invitation
@@ -126,7 +126,7 @@ export default function DashboardPage() {
             </h2>
 
             <Link
-              href="/templates"
+              href="/dashboard/templates"
               className="flex items-center gap-2 text-sm font-medium text-violet-700"
             >
               <Plus size={17} />
@@ -155,7 +155,7 @@ export default function DashboardPage() {
             </p>
 
             <Link
-              href="/templates"
+              href="/dashboard/templates"
               className="mt-6 rounded-full bg-primary-dark px-6 py-3 text-sm font-semibold text-white"
             >
               Explore Templates

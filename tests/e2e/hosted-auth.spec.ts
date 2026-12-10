@@ -128,6 +128,14 @@ test("hosted customer and administrator authentication, roles, and data isolatio
       await fillCustomerLogin(page, phones[0], changedPassword);
       await expect(page.getByText("Welcome back, Updated Test Customer!")).toBeVisible();
 
+      await page.getByRole("navigation").getByRole("link", { name: "Templates", exact: true }).click();
+      await expect(page).toHaveURL(/\/dashboard\/templates$/);
+      await page.getByRole("navigation").getByRole("link", { name: "Events", exact: true }).click();
+      await expect(page).toHaveURL(/\/dashboard\/events$/);
+      await page.getByRole("link", { name: "Create event" }).click();
+      await expect(page).toHaveURL(/\/dashboard\/create\?step=details$/);
+      await expect(page.getByPlaceholder("e.g. Iniya's Birthday")).toBeVisible();
+
       const blocked = await other.client.from("profiles").select("id").eq("id", customer.id);
       expect(blocked.error ? false : blocked.data.length === 0).toBe(true);
       const modified = await other.client.from("profiles").update({ full_name: "Disallowed" })

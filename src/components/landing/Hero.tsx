@@ -42,15 +42,15 @@ export default function Hero() {
 
           <div className="mt-9 flex flex-wrap gap-4">
             <Link
-              href="/templates"
+              href="/login"
               className="inline-flex items-center gap-3 rounded-full bg-primary-dark px-7 py-4 text-sm font-semibold text-white hover:bg-violet-800"
             >
-              Create Your Invitation
+              Sign in to get started
               <ArrowRight size={18} />
             </Link>
 
             <Link
-              href="/login"
+              href="/templates"
               className="rounded-full border border-violet-300 px-7 py-4 text-sm font-semibold text-primary-dark hover:bg-lavender"
             >
               Explore Templates

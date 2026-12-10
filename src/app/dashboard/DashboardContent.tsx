@@ -295,7 +295,7 @@ export default function DashboardContent() {
     {
       title: "Browse Templates",
       description: "Explore premium designs",
-      href: "/templates",
+      href: "/dashboard/templates",
       icon: LayoutTemplate,
       color: "bg-pink-100 text-pink-600",
     },
@@ -394,7 +394,7 @@ export default function DashboardContent() {
             </Link>
 
             <Link
-              href="/templates"
+              href="/dashboard/templates"
               className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"
             >
               Explore Templates
