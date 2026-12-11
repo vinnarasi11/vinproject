@@ -1,10 +1,10 @@
-import { Suspense } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
 import Hero from "@/components/landing/Hero";
 import Categories from "@/components/landing/Categories";
-import FeaturedTemplates from "@/components/landing/FeaturedTemplates";
+import Feedback from "@/components/landing/Feedback";
+import SiteInformation from "@/components/landing/SiteInformation";
 import HowItWorks from "@/components/landing/HowItWorks";
 import Features from "@/components/landing/Features";
 import FAQ from "@/components/landing/FAQ";
@@ -18,13 +18,12 @@ export default function HomePage() {
       <main>
         <Hero />
         <Categories />
-        <Suspense fallback={null}>
-          <FeaturedTemplates />
-        </Suspense>
         <HowItWorks />
         <Features />
+        <Feedback />
         <FAQ />
         <CallToAction />
+        <SiteInformation />
       </main>
 
       <Footer />

@@ -1,120 +1,51 @@
-
-"use client";
-
 import Link from "next/link";
-import { motion } from "motion/react";
-import {
-  ArrowRight,
-  Sparkles,
-  Heart,
-  CalendarDays,
-  MapPin,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
+import { TemplateMotif } from "@/components/invitations/templates/TemplateDecorations";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-cream">
-      <div className="section-container grid min-h-[650px] items-center gap-14 py-20 lg:grid-cols-2">
-
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="relative z-10"
-        >
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-4 py-2 text-xs font-semibold text-primary-dark">
-            <Sparkles size={15} />
-            MADE FOR YOUR SPECIAL MOMENTS
-          </div>
-
-          <h1 className="text-5xl font-semibold leading-[1.15] text-primary-dark md:text-6xl lg:text-7xl">
-            Beautiful Invitations.
-            <span className="mt-2 block italic text-violet-600">
-              Unforgettable Moments.
-            </span>
+    <section className="overflow-hidden border-b border-violet-100 bg-[radial-gradient(ellipse_at_top_right,#e5d3ff,transparent_58%),linear-gradient(135deg,#fcfaff,#f1e8fd)]">
+      <div className="section-container grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.12fr_1fr] lg:py-24">
+        <div className="studio-enter">
+          <h1 className="max-w-3xl text-[clamp(2.6rem,6vw,5.8rem)] font-semibold leading-[1.05] tracking-tight text-violet-950">
+            Digital invitations
+            <span className="mt-2 block font-normal italic text-violet-700">made personal.</span>
           </h1>
-
-          <p className="mt-7 max-w-xl text-base leading-8 text-gray-600 md:text-lg">
-            Create personalized digital invitations for weddings,
-            birthdays, engagements and every celebration worth
-            remembering.
+          <p className="mt-6 max-w-lg text-base leading-8 text-violet-950/75 md:text-lg">
+            Design an invitation, share it with a link, and manage guest responses in one place.
           </p>
-
-          <div className="mt-9 flex flex-wrap gap-4">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-3 rounded-full bg-primary-dark px-7 py-4 text-sm font-semibold text-white hover:bg-violet-800"
-            >
-              Sign in to get started
-              <ArrowRight size={18} />
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/login" className="inline-flex items-center gap-2 rounded-lg bg-primary-dark px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-950">
+              Get started
+              <ArrowRight size={17} aria-hidden="true" />
             </Link>
-
-            <Link
-              href="/templates"
-              className="rounded-full border border-violet-300 px-7 py-4 text-sm font-semibold text-primary-dark hover:bg-lavender"
-            >
-              Explore Templates
+            <Link href="/#collections" className="inline-flex items-center rounded-lg border border-violet-300 bg-white/70 px-5 py-3 text-sm font-semibold text-violet-950 transition hover:bg-white">
+              Explore collections
             </Link>
           </div>
+        </div>
 
-          <p className="mt-7 text-sm text-gray-500">
-            Design in minutes. Share with everyone.
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="relative mx-auto w-full max-w-[450px]"
-        >
-          <div className="absolute inset-0 rotate-6 rounded-[40px] bg-violet-200" />
-
-          <div className="relative overflow-hidden rounded-[40px] border border-violet-100 bg-white p-4 shadow-xl">
-
-            <div className="rounded-[30px] bg-gradient-to-b from-violet-100 to-cream px-6 py-14 text-center">
-
-              <Heart
-                className="mx-auto mb-8 text-violet-500"
-                size={38}
-                strokeWidth={1}
-              />
-
-              <p className="text-xs tracking-[0.35em] text-violet-700">
-                TOGETHER FOREVER
+        <div className="studio-enter mx-auto w-full max-w-sm rounded-2xl bg-violet-950 p-3 shadow-2xl shadow-violet-950/25 lg:max-w-[440px]">
+          <div className="rounded-xl border border-violet-300/45 bg-[linear-gradient(135deg,#411b63,#26133e)] p-4 text-center text-violet-50">
+            <div className="rounded-lg border border-violet-200/30 px-4 py-8 sm:py-11">
+              <div className="text-violet-200"><TemplateMotif variant="wedding" size={26} /></div>
+              <p className="mt-5 text-xs font-medium uppercase tracking-[0.23em] text-violet-200">
+                Wedding invitation
               </p>
-
-              <h2 className="mt-6 text-5xl italic text-primary-dark">
-                Arun
-                <span className="my-3 block text-2xl">&</span>
-                Priya
-              </h2>
-
-              <p className="mt-6 text-sm text-gray-600">
-                Invite you to celebrate their wedding
-              </p>
-
-              <div className="mx-auto my-7 h-px w-24 bg-violet-300" />
-
-              <div className="flex items-center justify-center gap-2 text-sm text-primary-dark">
-                <CalendarDays size={17} />
+              <p className="mt-4 font-display text-4xl leading-tight sm:text-5xl">Arun &amp; Priya</p>
+              <p className="mt-3 text-sm text-violet-100">Together with their families, invite you to celebrate.</p>
+              <div className="mx-auto my-5 h-px w-16 bg-violet-300/60" />
+              <p className="flex items-center justify-center gap-2 text-sm text-violet-100">
+                <CalendarDays size={15} aria-hidden="true" />
                 21 February 2027
-              </div>
-
-              <div className="mt-4 flex items-center justify-center gap-2 text-sm text-primary-dark">
-                <MapPin size={17} />
+              </p>
+              <p className="mt-3 flex items-center justify-center gap-2 text-sm text-violet-100">
+                <MapPin size={15} aria-hidden="true" />
                 Bengaluru, India
-              </div>
-
-              <Link
-                href="/templates"
-                className="mt-8 inline-block rounded-full bg-primary-dark px-7 py-3 text-sm text-white"
-              >
-                View Collection
-              </Link>
+              </p>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

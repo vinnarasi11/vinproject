@@ -17,7 +17,8 @@ export default function ForeverTogether({
   details,
   design,
 }: TemplateProps) {
-  const reducedMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = prefersReducedMotion || design.animation === "none";
 
   return (
     <section
@@ -30,6 +31,7 @@ export default function ForeverTogether({
       <TemplateDecorations
         variant="engagement"
         color={design.primaryColor}
+        animated={design.animation !== "none"}
       />
 
       <div className="relative mx-auto max-w-lg">
@@ -43,7 +45,7 @@ export default function ForeverTogether({
           }
           transition={{
             duration: 2.5,
-            repeat: Infinity,
+            repeat: 0,
           }}
         >
           <Heart

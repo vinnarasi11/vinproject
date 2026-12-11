@@ -1,24 +1,21 @@
 import Link from "next/link";
-import {
-  Mail,
-  Heart,
-  Sparkles,
-  ArrowLeft,
-} from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 
 export default function AuthLayout({
   children,
+  variant = "signin",
 }: {
   children: React.ReactNode;
+  variant?: "signin" | "signup";
 }) {
+  const signup = variant === "signup";
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-2">
+    <main className="grid h-dvh grid-rows-[minmax(0,1fr)] overflow-hidden bg-white lg:grid-cols-2">
 
-      <section className="relative hidden overflow-hidden bg-primary-dark p-14 text-white lg:flex lg:flex-col lg:justify-between">
-
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
-
-        <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full border border-white/10" />
+      <section className={`hidden flex-col bg-violet-950 bg-cover p-8 text-white lg:flex xl:p-12 ${signup
+        ? "bg-[linear-gradient(150deg,rgba(45,17,82,0.94),rgba(91,33,135,0.54)),url('/sign-in-stationery.webp')] bg-right"
+        : "bg-[linear-gradient(135deg,rgba(33,20,41,0.88),rgba(37,22,45,0.46)),url('/sign-in-stationery.webp')] bg-center"
+      }`}>
 
         <Link
           href="/"
@@ -27,55 +24,39 @@ export default function AuthLayout({
           <Mail size={30} />
 
           <span className="font-display text-3xl">
-            Invite Studio
+            KV Studio
           </span>
         </Link>
 
-        <div className="relative mx-auto max-w-lg">
-
-          <div className="mb-10 flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-white/10">
-            <Heart size={44} strokeWidth={1} />
-          </div>
-
-          <p className="mb-5 text-xs tracking-[0.3em] text-violet-200">
-            CELEBRATE BEAUTIFULLY
-          </p>
-
-          <h2 className="text-5xl leading-tight xl:text-6xl">
-            Every moment deserves
-            <span className="mt-3 block italic text-violet-200">
-              a beautiful invitation.
-            </span>
+        <div className="my-auto max-w-lg py-8">
+          <h2 className="text-4xl leading-tight xl:text-5xl">
+            {signup ? "A workspace for your celebrations" : "Digital invitations for your events"}
           </h2>
 
-          <p className="mt-7 leading-8 text-violet-200">
-            Create unforgettable invitations and share your
-            special moments with the people you love.
+          <p className="mt-5 max-w-sm leading-7 text-stone-100">
+            {signup
+              ? "Set up an account to save your designs and follow guest responses as they come in."
+              : "Choose a design, add your event details, and manage guest responses in one place."}
           </p>
-        </div>
-
-        <div className="relative flex items-center gap-3 text-sm text-violet-200">
-          <Sparkles size={18} />
-          Design. Celebrate. Remember.
         </div>
 
       </section>
 
-      <section className="flex min-h-screen flex-col px-6 py-8 md:px-14">
+      <section className="flex min-h-0 flex-col overflow-y-auto overscroll-contain bg-[#fcfaff] px-6 py-4 md:px-10">
 
         <Link
           href="/"
-          className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-primary-dark"
+          className="flex shrink-0 items-center gap-2 text-sm font-medium text-gray-500 hover:text-primary-dark"
         >
           <ArrowLeft size={17} />
-          Back to Home
+          Back to home
         </Link>
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
+        <div className="studio-enter mx-auto my-auto flex w-full max-w-md shrink-0 flex-col py-6">
 
           <Link
             href="/"
-            className="mb-10 flex items-center gap-3 lg:hidden"
+            className="mb-6 flex items-center gap-3 lg:hidden"
           >
             <Mail
               size={30}
@@ -83,7 +64,7 @@ export default function AuthLayout({
             />
 
             <span className="font-display text-3xl text-primary-dark">
-              Invite Studio
+              KV Studio
             </span>
           </Link>
 
@@ -92,7 +73,7 @@ export default function AuthLayout({
         </div>
 
         <p className="text-center text-xs text-gray-400">
-          © 2026 Invite Studio. All rights reserved.
+          © 2026 KV Studio. All rights reserved.
         </p>
 
       </section>

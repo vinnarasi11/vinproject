@@ -16,7 +16,6 @@ import {
   ChartNoAxesCombined,
   CalendarDays,
   CheckCircle2,
-  AlertCircle,
   type LucideIcon,
 } from "lucide-react";
 
@@ -154,7 +153,7 @@ function StatusBadge({
     attending: "bg-emerald-100 text-emerald-700",
     maybe: "bg-amber-100 text-amber-700",
     declined: "bg-red-100 text-red-700",
-    scheduled: "bg-blue-100 text-blue-700",
+    scheduled: "bg-violet-100 text-violet-700",
     sent: "bg-emerald-100 text-emerald-700",
     failed: "bg-red-100 text-red-700",
     cancelled: "bg-gray-100 text-gray-600",
@@ -497,8 +496,15 @@ export default function AdminDashboard() {
     "audit",
   ].includes(section);
 
+  const initials = admin.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((name) => name.charAt(0).toUpperCase())
+    .join("") || "A";
+
   return (
-    <div className="min-h-screen bg-[#F8F7FC] lg:flex">
+    <div className="studio-workspace min-h-screen lg:flex">
 
       <AdminSidebar
         active={section}
@@ -509,56 +515,32 @@ export default function AdminDashboard() {
 
         {/* Header */}
 
-        <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <header className="studio-page-heading mb-7 flex flex-wrap items-center justify-between gap-4">
 
           <div>
 
             <p className="text-sm font-semibold text-violet-600">
-              INVITE STUDIO ADMIN
+              KV STUDIO ADMIN
             </p>
 
             <h1 className="mt-2 text-2xl font-bold text-gray-900 md:text-3xl">
               {sectionTitles[section]}
             </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
-              Welcome, {admin.name}
-            </p>
-
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-violet-100 bg-white px-4 py-3">
-
-            <ShieldCheck className="h-5 w-5 text-violet-600" />
-
-            <span className="text-sm font-medium text-violet-700">
-              {getRoleLabel(admin.role)}
-            </span>
-
+          <div className="ml-auto flex min-w-0 items-center gap-3 rounded-xl border border-violet-100 bg-white px-4 py-3">
+            <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-bold text-white">
+              {initials}
+            </div>
+            <div className="min-w-0 break-words">
+              <p className="text-sm font-semibold text-gray-900">{admin.name}</p>
+              <p className="text-xs text-gray-500">{admin.email}</p>
+              <p className="mt-1 text-xs font-medium text-violet-700">{getRoleLabel(admin.role)}</p>
+            </div>
           </div>
 
         </header>
-
-        {/* Data source notice */}
-
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-
-          <div>
-
-            <p className="text-sm font-semibold text-amber-800">
-              Local development data
-            </p>
-
-            <p className="mt-1 text-xs leading-relaxed text-amber-700">
-              Authentication is connected to Supabase.
-              Invitation and guest statistics come from Supabase.
-            </p>
-
-          </div>
-
-        </div>
 
         {/* Search */}
 

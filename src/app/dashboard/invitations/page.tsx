@@ -351,7 +351,7 @@ export default function InvitationsPage() {
 
       {/* PAGE HEADER */}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div data-page="invitations" className="studio-page-heading flex flex-wrap items-center justify-between gap-4">
 
         <div>
           <div className="mb-3 flex items-center gap-2 text-sm font-medium text-violet-600">

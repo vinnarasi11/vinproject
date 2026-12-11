@@ -16,7 +16,7 @@ test("customer registers, edits their profile, and keeps a session across reload
   await page.getByLabel("Full name").fill("Test Customer");
   await expect(page.getByLabel("Country code")).toHaveValue("+91");
   await page.getByLabel("Country code").fill("+1");
-  await page.getByLabel("Mobile number").fill(mobile);
+  await page.getByLabel("Mobile number").fill("+1 " + mobile);
   await page.getByLabel("Contact email (optional)").fill("customer@example.invalid");
   await page.locator("#password").fill(password);
   await page.locator("#confirmPassword").fill(password);
@@ -27,20 +27,25 @@ test("customer registers, edits their profile, and keeps a session across reload
   await page.reload();
   await expect(page.getByText("Welcome back, Test Customer!")).toBeVisible();
 
+  await expect(page.getByRole("complementary").getByRole("link", { name: "Create Invitation" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Logout", exact: true })).toHaveCount(1);
   await page.getByRole("link", { name: "My Profile" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/profile$/);
+  await expect(page.getByRole("heading", { name: "My Profile" })).toBeVisible();
+  await expect(page.getByText(new RegExp("^[+]?1" + mobile + "$"))).toBeVisible();
   await expect(page.getByLabel("Contact email (optional)")).toHaveValue("customer@example.invalid");
   await page.getByLabel("Full name").fill("Updated Customer");
   await page.getByLabel("Language preference").selectOption("ta");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
 
-  await page.goto("/dashboard/settings");
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.locator("#currentPassword").fill(password);
   await page.locator("#password").fill(newPassword);
   await page.locator("#confirmPassword").fill(newPassword);
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Password changed." })).toBeVisible();
-  await page.getByRole("banner").getByRole("button", { name: "Logout" }).click();
+  await page.getByRole("complementary").getByRole("button", { name: "Logout" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
   await page.goto("/dashboard/profile");

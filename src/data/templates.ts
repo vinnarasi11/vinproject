@@ -6,11 +6,11 @@ export const templates: InvitationTemplate[] = [
     name: "Royal Wedding",
     category: "wedding",
     description:
-      "A timeless wedding invitation with ivory tones, royal gold and elegant floral decorations.",
+      "Ivory stationery with warm brass accents for a formal wedding.",
     background: "#FFF9ED",
     accent: "#926B30",
     sampleTitle: "Arjun & Priya",
-    sampleSubtitle: "Together forever begins here",
+    sampleSubtitle: "Please join us for our wedding",
     version: 1,
   },
   {
@@ -18,11 +18,11 @@ export const templates: InvitationTemplate[] = [
     name: "Lavender Dreams",
     category: "birthday",
     description:
-      "A magical birthday invitation with lavender colours, floating butterflies and playful celebrations.",
+      "A soft lavender suite with a deep plum accent for a birthday celebration.",
     background: "#F3E8FF",
     accent: "#7C3AED",
-    sampleTitle: "A Magical Birthday",
-    sampleSubtitle: "Come celebrate with us",
+    sampleTitle: "Anika turns 30",
+    sampleSubtitle: "Join us for dinner and celebrations",
     version: 1,
   },
   {
@@ -30,11 +30,11 @@ export const templates: InvitationTemplate[] = [
     name: "Forever Together",
     category: "engagement",
     description:
-      "A romantic engagement invitation featuring blush pink, delicate hearts and elegant typography.",
+      "A muted blush invitation with rose accents for an engagement celebration.",
     background: "#FFF1F2",
     accent: "#9F3658",
-    sampleTitle: "Together Forever",
-    sampleSubtitle: "The beginning of our forever",
+    sampleTitle: "Maya & Dev",
+    sampleSubtitle: "Please join us to celebrate our engagement",
     version: 1,
   },
   {
@@ -42,11 +42,11 @@ export const templates: InvitationTemplate[] = [
     name: "Golden Moments",
     category: "celebration",
     description:
-      "A luxurious black and gold invitation for memorable celebrations and special occasions.",
+      "A charcoal and champagne invitation for evening receptions and formal celebrations.",
     background: "#171717",
     accent: "#D4AF37",
-    sampleTitle: "An Evening to Remember",
-    sampleSubtitle: "Celebrate the extraordinary",
+    sampleTitle: "An Evening of Celebration",
+    sampleSubtitle: "Join us for dinner and a toast",
     version: 1,
   },
 ];

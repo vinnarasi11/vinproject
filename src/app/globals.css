@@ -2,15 +2,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #1f2937;
-  --primary: #8b5cf6;
-  --primary-dark: #4c1d95;
-  --lavender: #ede9fe;
+  --background: #fcfaff;
+  --foreground: #211630;
+  --primary: #6d28d9;
+  --primary-dark: #381761;
+  --lavender: #f0e8ff;
   --cream: #fff9f0;
   --rose: #f5d0e1;
   --muted: #6b7280;
-  --border: #e9e4f0;
+  --border: #e8dff2;
 }
 
 @theme inline {
@@ -71,7 +71,90 @@ button:disabled {
   padding-right: 24px;
 }
 
+.studio-workspace {
+  background: linear-gradient(155deg, #f0e8fb 0%, #faf7fe 20rem, #fcfaff 40rem);
+}
+
+.studio-page-heading {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--heading-surface, linear-gradient(110deg, #ffffff, #f5edff));
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.studio-page-heading[data-page="invitations"] {
+  --heading-surface: linear-gradient(125deg, white 45%, #eee0ff);
+}
+
+.studio-page-heading[data-page="events"] {
+  --heading-surface: radial-gradient(ellipse at top right, #dfd5fb, transparent 52%), #f9f6ff;
+}
+
+.studio-page-heading[data-page="guests"] {
+  --heading-surface: linear-gradient(110deg, white 55%, #f4e4f6);
+  border-inline-start: 4px solid #9a5da9;
+}
+
+.studio-page-heading[data-page="reminders"] {
+  --heading-surface: linear-gradient(115deg, #eee6fc, white 78%);
+  border-block-start: 3px solid #8b68bc;
+}
+
+.studio-page-heading[data-page="editor"] {
+  --heading-surface: radial-gradient(ellipse at top left, #ebe0ff, transparent 75%), white;
+}
+
+.studio-page-heading[data-page="settings"] {
+  --heading-surface: linear-gradient(115deg, #f9f3ff, #e8d9f8);
+}
+
+.studio-enter {
+  animation: studio-enter 550ms ease-out both;
+}
+
+@keyframes studio-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-page-heading { animation: studio-enter 320ms ease-out both; }
+  .invitation-motif[data-variant="wedding"] > svg { animation: petal-bloom 1.8s ease-out both; }
+  .invitation-motif[data-variant="birthday"] > svg { animation: birthday-orbit 2s ease-in-out both; }
+  .invitation-motif[data-variant="engagement"] > svg { animation: gem-polish 1.7s ease-in-out both; }
+  .invitation-motif[data-variant="celebration"] > svg { animation: celebration-sparks 1.65s ease-out both; }
+}
+
+@keyframes petal-bloom {
+  from { opacity: 0.18; transform: scale(0.48) rotate(-45deg); }
+  65% { opacity: 1; transform: scale(1.12) rotate(8deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@keyframes birthday-orbit {
+  from { transform: rotate(-85deg) scale(0.75); }
+  75% { transform: rotate(12deg) scale(1.08); }
+  to { transform: rotate(0) scale(1); }
+}
+
+@keyframes gem-polish {
+  from { opacity: 0.35; transform: perspective(100px) rotateY(-65deg); }
+  60% { opacity: 1; transform: perspective(100px) rotateY(22deg); }
+  to { transform: perspective(100px) rotateY(0); }
+}
+
+@keyframes celebration-sparks {
+  from { opacity: 0.25; transform: scale(0.7) translateY(3px); }
+  32% { opacity: 1; transform: scale(1.25) translateY(-4px); }
+  62% { transform: scale(0.94) translateY(1px); }
+  to { transform: scale(1) translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .studio-enter {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

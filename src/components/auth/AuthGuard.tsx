@@ -7,16 +7,19 @@ import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 import { useAuthStore } from "@/stores/auth.store";
+import type { AuthUser } from "@/types/auth";
 
 
 import { getCurrentUser } from "@/services/auth.service";
 
 interface AuthGuardProps {
   children: ReactNode;
+  initialUser?: AuthUser;
 }
 
 export default function AuthGuard({
   children,
+  initialUser,
 }: AuthGuardProps) {
   const router = useRouter();
 
@@ -54,7 +57,11 @@ export default function AuthGuard({
       }
     }
 
-    void initialize();
+    if (initialUser) {
+      login(initialUser);
+    } else {
+      void initialize();
+    }
 
     const {
       data: { subscription },
@@ -79,9 +86,9 @@ export default function AuthGuard({
       active = false;
       subscription.unsubscribe();
     };
-  }, [router, login, logout]);
+  }, [initialUser, router, login, logout]);
 
-  if (loading || !user) {
+  if (loading || !user || (initialUser && initialUser.id !== user.id)) {
     return (
       <div className="flex min-h-screen items-center
                       justify-center bg-violet-50">

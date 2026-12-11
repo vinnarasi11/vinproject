@@ -18,13 +18,14 @@ interface Props {
 export default function GuestInvitation({ invitation, token }: Props) {
   return (
     <main
-      className="min-h-screen"
+      className="min-h-screen sm:px-6 sm:py-10"
       style={{
-        backgroundColor:
-          invitation.design.backgroundColor,
+        backgroundColor: invitation.design.backgroundColor,
+        backgroundImage: `linear-gradient(145deg, color-mix(in srgb, ${invitation.design.primaryColor} 14%, transparent), transparent 55%)`,
       }}
     >
-      <div className="mx-auto max-w-3xl overflow-hidden shadow-sm">
+      <div className="mx-auto max-w-3xl overflow-hidden sm:rounded-2xl sm:border sm:border-current/15 sm:shadow-xl"
+        style={{ color: invitation.design.textColor, backgroundColor: invitation.design.backgroundColor }}>
         <InvitationRenderer
           templateId={invitation.templateId}
           details={invitation.details}
@@ -66,7 +67,7 @@ export default function GuestInvitation({ invitation, token }: Props) {
             }}
           >
             Create your own invitation with
-            Invite Studio
+            KV Studio
           </Link>
         </footer>
       </div>

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { newPasswordSchema, phoneSchema } from "./phone";
+import { newPasswordSchema } from "./phone";
 
 export const customerNameSchema = z.string().trim().min(1, "Enter your full name.").max(100);
 export const contactEmailSchema = z.string().trim().max(254).pipe(z.union([z.literal(""), z.email()]));
@@ -12,11 +12,17 @@ const contactFields = {
 
 export const profileSchema = z.object({ ...contactFields, language: languageSchema });
 
-export const customerPhoneSchema = z.object({
-  countryCode: z.string().trim().regex(/^\+[1-9]\d{0,2}$/, "Enter a country code such as +91."),
-  mobile: z.string().trim().regex(/^\d[\d ()-]*$/, "Enter a valid mobile number."),
-}).transform(({ countryCode, mobile }) => countryCode + mobile.replace(/[\s()-]/g, ""))
-  .pipe(phoneSchema);
+export const customerEmailSchema = z.string().trim().toLowerCase().max(254)
+  .pipe(z.email("Enter a valid email address."));
+
+export const customerLoginSchema = z.object({
+  email: customerEmailSchema,
+  password: z.string().min(1, "Enter your password.").max(1024),
+});
+
+const customerPasswordSchema = newPasswordSchema
+  .refine((password) => /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password),
+    "Use uppercase and lowercase letters and a number.");
 
 const passwordConfirmation = {
   password: newPasswordSchema,
@@ -24,9 +30,17 @@ const passwordConfirmation = {
 };
 
 export const registrationSchema = z.object({
-  ...contactFields,
-  phone: customerPhoneSchema,
-  ...passwordConfirmation,
+  name: customerNameSchema,
+  email: customerEmailSchema,
+  password: customerPasswordSchema,
+  confirmPassword: passwordConfirmation.confirmPassword,
+}).refine((value) => value.password === value.confirmPassword, {
+  path: ["confirmPassword"], message: "Passwords do not match.",
+});
+
+export const passwordResetSchema = z.object({
+  password: customerPasswordSchema,
+  confirmPassword: passwordConfirmation.confirmPassword,
 }).refine((value) => value.password === value.confirmPassword, {
   path: ["confirmPassword"], message: "Passwords do not match.",
 });

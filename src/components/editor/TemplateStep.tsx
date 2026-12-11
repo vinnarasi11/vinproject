@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, LayoutTemplate } from "lucide-react";
+import { Check } from "lucide-react";
+import { TemplateMotif } from "@/components/invitations/templates/TemplateDecorations";
 import type { InvitationTemplate } from "@/types/template";
 
 export default function TemplateStep({
@@ -48,10 +49,7 @@ export default function TemplateStep({
                 </div>
               )}
 
-              <LayoutTemplate
-                size={32}
-                className="mb-4"
-              />
+              <div className="mb-4"><TemplateMotif variant={template.category} size={25} /></div>
 
               <p className="font-display text-2xl">
                 {template.sampleTitle}

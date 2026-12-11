@@ -398,7 +398,7 @@ export default function InvitationRenderer({
           </p>
 
           <p className="mt-8 text-[10px] uppercase tracking-widest opacity-60">
-            Created with Invite Studio
+            Created with KV Studio
           </p>
         </footer>
 

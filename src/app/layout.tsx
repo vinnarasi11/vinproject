@@ -6,18 +6,20 @@ import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
+  preload: false,
   variable: "--font-inter",
 });
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  preload: false,
   variable: "--font-playfair",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Invite Studio | Beautiful Digital Invitations",
-    template: "%s | Invite Studio",
+    default: "KV Studio | Beautiful Digital Invitations",
+    template: "%s | KV Studio",
   },
   description:
     "Create, customize and share beautiful digital invitations for weddings, birthdays, engagements and celebrations.",

@@ -12,10 +12,10 @@ import {
 
 const navigation = [
   { label: "Home", href: "/" },
-  { label: "Templates", href: "/templates" },
+  { label: "Collections", href: "/#collections" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "About", href: "/#about" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Contact Us", href: "/#contact" },
 ];
 
 export default function Navbar() {
@@ -42,13 +42,10 @@ export default function Navbar() {
           </div>
 
           <div>
-            <span className="font-serif text-2xl font-semibold italic tracking-tight text-violet-950">
-              Invite Studio
+            <span className="font-display text-2xl font-semibold tracking-tight text-violet-950">
+              KV Studio
             </span>
 
-            <p className="text-[10px] tracking-wider text-gray-500">
-              CELEBRATE BEAUTIFULLY
-            </p>
           </div>
         </Link>
 
@@ -59,7 +56,7 @@ export default function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap font-display text-base font-medium text-gray-600 transition-colors hover:text-violet-700"
+              className="whitespace-nowrap text-sm font-medium text-neutral-900 transition-colors hover:text-violet-700"
             >
               {item.label}
             </Link>
@@ -72,10 +69,10 @@ export default function Navbar() {
 
           <Link
             href="/login"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-700"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-800"
           >
             <LogIn size={17} />
-            Sign in to get started
+            Get Started
           </Link>
 
         </div>
@@ -134,10 +131,10 @@ export default function Navbar() {
               onClick={() =>
                 setMobileMenuOpen(false)
               }
-              className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-700"
+              className="flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-800"
             >
               <LogIn size={18} />
-              Sign in to get started
+              Get Started
             </Link>
 
           </div>

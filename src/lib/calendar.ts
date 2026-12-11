@@ -41,7 +41,7 @@ export function downloadCalendar(details: EventDetails, invitationId: string) {
   const content = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Invite Studio//Events//EN",
+    "PRODID:-//KV Studio//Events//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
 

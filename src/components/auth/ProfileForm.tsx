@@ -10,7 +10,7 @@ import CustomerAvatar from "./CustomerAvatar";
 
 const field = "mt-2 block min-h-12 w-full rounded-xl border border-gray-300 bg-white px-3 focus-visible:outline-violet-600";
 
-export default function ProfileForm() {
+export default function ProfileForm({ inSettings = false }: { inSettings?: boolean }) {
   const user = useAuthStore((state) => state.user);
   const login = useAuthStore((state) => state.login);
   const [saving, setSaving] = useState(false);
@@ -60,9 +60,13 @@ export default function ProfileForm() {
   }
 
   return (
-    <section className="mx-auto max-w-xl rounded-3xl border border-violet-100 bg-white p-5 sm:p-8">
-      <h1 className="mb-5 text-2xl font-semibold text-gray-900">My Profile</h1>
-      <form onSubmit={submit} className="space-y-5">
+    <section className="mx-auto max-w-xl overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm">
+      {inSettings ? (
+        <h2 className="border-b border-violet-100 bg-violet-50 px-5 py-4 text-lg font-semibold text-violet-950 sm:px-8">My Profile</h2>
+      ) : (
+        <h1 className="border-b border-violet-100 bg-gradient-to-r from-violet-100 to-white px-5 py-5 text-2xl font-semibold text-violet-950 sm:px-8">My Profile</h1>
+      )}
+      <form onSubmit={submit} className="space-y-5 p-5 sm:p-8">
         <div className="flex items-center gap-3">
           <CustomerAvatar user={user} />
           <label className="min-w-0 text-sm font-medium">Profile picture
@@ -72,6 +76,12 @@ export default function ProfileForm() {
         <label className="block text-sm font-medium">Full name
           <input className={field} name="name" autoComplete="name" required maxLength={100} defaultValue={user.needsName ? "" : user.name} />
         </label>
+        {!inSettings && user.phone && (
+          <div>
+            <p className="text-sm font-medium">Mobile number</p>
+            <p className="mt-2 break-words text-gray-700">{user.phone}</p>
+          </div>
+        )}
         <label className="block text-sm font-medium">Contact email (optional)
           <input className={field} name="email" type="email" autoComplete="email" maxLength={254} defaultValue={user.contactEmail ?? ""} />
         </label>

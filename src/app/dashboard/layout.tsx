@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import AuthGuard from "@/components/auth/AuthGuard";
 import Sidebar from "@/components/dashboard/Sidebar";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
+import { readCustomerProfile } from "@/services/auth.service";
 
 export const instant = false;
 
@@ -25,10 +26,12 @@ async function ProtectedDashboard({
     redirect("/login");
   }
 
-  return (
-    <AuthGuard>
+  const profile = await readCustomerProfile(supabase, user);
 
-      <div className="flex min-h-screen flex-col bg-gray-50 lg:flex-row">
+  return (
+    <AuthGuard initialUser={profile}>
+
+      <div className="studio-workspace flex min-h-screen flex-col lg:flex-row">
 
         <Sidebar />
 
@@ -36,7 +39,7 @@ async function ProtectedDashboard({
 
           <DashboardHeader />
 
-          <main className="p-4 md:p-8">
+          <main className="mx-auto w-full max-w-[1680px] p-4 md:p-8">
             {children}
           </main>
 

@@ -51,7 +51,17 @@ export async function updateSession(
   );
 
   // Validate and refresh the Supabase session.
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user && request.nextUrl.pathname === "/dashboard/templates") {
+    const login = new URL("/login", request.url);
+    const category = request.nextUrl.searchParams.get("category");
+    if (category) login.searchParams.set("collection", category);
+
+    const redirect = NextResponse.redirect(login);
+    for (const cookie of supabaseResponse.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
 
   return supabaseResponse;
 }

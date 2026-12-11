@@ -9,7 +9,7 @@ export default function EventsPage() {
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header data-page="events" className="studio-page-heading flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold text-violet-950">Events</h1>
           <p className="mt-2 text-sm text-gray-600">View the event details saved with your invitations.</p>

@@ -351,7 +351,7 @@ export default function InvitationWizard({ templates, initialTemplateId, invitat
 
       {/* PAGE HEADER */}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div data-page="editor" className="studio-page-heading flex flex-wrap items-center justify-between gap-4">
 
         <div>
 
@@ -376,8 +376,7 @@ export default function InvitationWizard({ templates, initialTemplateId, invitat
           </h1>
 
           <p className="mt-2 text-gray-500">
-            Design a beautiful invitation for your special
-            celebration.
+            Add your event details, customize the design, and preview your invitation.
           </p>
 
         </div>

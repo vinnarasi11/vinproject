@@ -18,7 +18,8 @@ export default function GoldenMoments({
   details,
   design,
 }: TemplateProps) {
-  const reducedMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = prefersReducedMotion || design.animation === "none";
 
   return (
     <section
@@ -31,6 +32,7 @@ export default function GoldenMoments({
       <TemplateDecorations
         variant="celebration"
         color={design.primaryColor}
+        animated={design.animation !== "none"}
       />
 
       <div
@@ -50,7 +52,7 @@ export default function GoldenMoments({
           }
           transition={{
             duration: 4,
-            repeat: Infinity,
+            repeat: 0,
           }}
         >
           <Sparkles

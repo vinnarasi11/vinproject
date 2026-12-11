@@ -2,11 +2,12 @@
 import TemplateGallery from "@/components/invitations/TemplateGallery";
 import { getTemplateCatalog } from "@/lib/repositories/catalog.repository";
 
-type Props = { searchParams: Promise<{ category?: string }> };
+type Props = { searchParams: Promise<{ category?: string | string[] }> };
 
 async function DashboardTemplates({ searchParams }: Props) {
   const [{ category }, templates] = await Promise.all([searchParams, getTemplateCatalog()]);
-  return <TemplateGallery initialCategory={category} templates={templates} withinDashboard />;
+  const selected = typeof category === "string" ? category : undefined;
+  return <TemplateGallery key={selected} initialCategory={selected} templates={templates} />;
 }
 
 export default function DashboardTemplatesPage({ searchParams }: Props) {

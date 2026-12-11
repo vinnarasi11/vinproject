@@ -3,24 +3,24 @@ import { Plus } from "lucide-react";
 
 const questions = [
   {
-    question: "What is Invite Studio?",
+    question: "What is KV Studio?",
     answer:
-      "Invite Studio is a digital invitation platform designed for creating and sharing personalized event invitations.",
+      "KV Studio is a digital invitation platform designed for creating and sharing personalized event invitations.",
   },
   {
-    question: "What types of events will be supported?",
+    question: "What types of events are supported?",
     answer:
       "Weddings, birthdays, engagements, anniversaries and other celebrations.",
   },
   {
-    question: "Will guests need to install an application?",
+    question: "Do guests need to install an app?",
     answer:
-      "No. Published invitations will be accessible through a web browser.",
+      "No. Guests can open published invitations through a web browser.",
   },
   {
     question: "Can I customize my invitation?",
     answer:
-      "The invitation editor will support event details, colors, fonts, photos, videos and optional sections.",
+      "You can customize event details, colors, fonts, photos and optional sections in the invitation editor.",
   },
   {
     question: "Can I send reminders to guests?",
@@ -30,7 +30,7 @@ const questions = [
   {
     question: "Can I use the platform now?",
     answer:
-      "This is currently a frontend development preview. Real accounts, publishing and notifications are not yet available.",
+      "Yes. Sign in to choose a design, create an invitation and publish a link for your guests.",
   },
 ];
 

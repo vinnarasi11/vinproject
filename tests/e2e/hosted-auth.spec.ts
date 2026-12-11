@@ -57,6 +57,7 @@ test("hosted customer and administrator authentication, roles, and data isolatio
   const run = randomBytes(16).toString("hex");
   const password = "Invite9" + randomBytes(18).toString("hex");
   const changedPassword = "New1" + password;
+  const recoveredPassword = "Reset2" + password;
   const created = new Set<string>();
   const galleryFolders = new Map<string, string>();
   const signOutFixtures: Array<() => Promise<unknown>> = [];
@@ -83,9 +84,16 @@ test("hosted customer and administrator authentication, roles, and data isolatio
   try {
     await test.step("Registration, login, profile, password change, logout, and refresh", async () => {
       await page.goto("/signup");
-      await expect(page.getByText("New customer registration is currently closed.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Create your account" })).toBeEnabled();
       const customer = await register(phones[0], "Test Customer");
       const other = await register(phones[1], "Second Test Customer");
+      const createdProfile = await customer.client.from("profiles")
+        .select("id,phone,full_name,contact_email").eq("id", customer.id).single();
+      expect(createdProfile.error).toBeNull();
+      expect(createdProfile.data).toMatchObject({
+        id: customer.id, full_name: "Test Customer", contact_email: "guest@example.invalid",
+      });
+      expect(createdProfile.data?.phone?.replace(/^\+/, "")).toBe(phones[0]);
 
       const duplicate = await publicClient().auth.signUp({
         phone: "+" + phones[0], password, options: { data: { hosted_e2e_run: run + "-duplicate" } },
@@ -101,10 +109,27 @@ test("hosted customer and administrator authentication, roles, and data isolatio
         }
       }
 
-      await fillCustomerLogin(page, phones[0], password);
+      await fillCustomerLogin(page, phones[0], password + "Wrong");
+      await expect(page.getByText("Incorrect mobile number or password.")).toBeVisible();
+      await page.locator("#password").fill(password);
+      await page.getByRole("button", { name: "Sign in" }).click();
       await expect(page.getByText("Welcome back, Test Customer!")).toBeVisible();
       await page.reload();
       await expect(page.getByText("Welcome back, Test Customer!")).toBeVisible();
+      const secondSession = await browser.newContext({ baseURL: app, serviceWorkers: "block" });
+      try {
+        const secondPage = await secondSession.newPage();
+        await isolate(secondPage);
+        await secondPage.goto("/login");
+        await secondPage.getByLabel("Mobile number").fill("+" + phones[1]);
+        await secondPage.locator("#password").fill(password);
+        await secondPage.getByRole("button", { name: "Sign in" }).click();
+        await expect(secondPage).toHaveURL(/\/dashboard$/);
+        await expect(secondPage.getByText("Welcome back, Second Test Customer!")).toBeVisible();
+        await expect(page.getByText("Welcome back, Test Customer!")).toBeVisible();
+      } finally {
+        await secondSession.close();
+      }
       await page.goto("/dashboard/profile");
       await expect(page.getByLabel("Contact email (optional)")).toHaveValue("guest@example.invalid");
       await page.getByLabel("Full name").fill("Updated Test Customer");
@@ -121,11 +146,29 @@ test("hosted customer and administrator authentication, roles, and data isolatio
       await page.locator("#currentPassword").fill(password);
       await page.getByRole("button", { name: "Change password" }).click();
       await expect(page.getByRole("status").filter({ hasText: "Password changed." })).toBeVisible();
-      await page.getByRole("banner").getByRole("button", { name: "Logout" }).click();
+      await page.getByRole("complementary").getByRole("button", { name: "Logout" }).click();
       await expect(page).toHaveURL(/\/login$/);
       await page.goto("/dashboard/profile");
       await expect(page).toHaveURL(/\/login$/);
       await fillCustomerLogin(page, phones[0], changedPassword);
+      await expect(page.getByText("Welcome back, Updated Test Customer!")).toBeVisible();
+
+      await page.getByRole("complementary").getByRole("button", { name: "Logout" }).click();
+      await expect(page).toHaveURL(/\/login$/);
+      await page.getByRole("link", { name: "Forgot password?" }).click();
+      await page.getByLabel("Country code").fill("+1");
+      await page.getByLabel("Mobile number").fill("+" + phones[0]);
+      await page.getByRole("button", { name: "Send verification code" }).click();
+      await page.getByLabel("Verification code").fill(otp === "000000" ? "111111" : "000000");
+      await page.getByRole("button", { name: "Verify code" }).click();
+      await expect(page.getByText("The code is invalid or has expired.", { exact: false })).toBeVisible();
+      await page.getByLabel("Verification code").fill(otp);
+      await page.getByRole("button", { name: "Verify code" }).click();
+      await page.locator("#password").fill(recoveredPassword);
+      await page.locator("#confirmPassword").fill(recoveredPassword);
+      await page.getByRole("button", { name: "Update password" }).click();
+      await expect(page.getByText("Your password was updated.", { exact: false })).toBeVisible();
+      await fillCustomerLogin(page, phones[0], recoveredPassword);
       await expect(page.getByText("Welcome back, Updated Test Customer!")).toBeVisible();
 
       await page.getByRole("navigation").getByRole("link", { name: "Templates", exact: true }).click();
@@ -141,7 +184,7 @@ test("hosted customer and administrator authentication, roles, and data isolatio
       const modified = await other.client.from("profiles").update({ full_name: "Disallowed" })
         .eq("id", customer.id).select("id");
       expect(Boolean(modified.error) || !modified.data?.length).toBe(true);
-      const reauthenticated = await customer.client.auth.signInWithPassword({ phone: "+" + phones[0], password: changedPassword });
+      const reauthenticated = await customer.client.auth.signInWithPassword({ phone: "+" + phones[0], password: recoveredPassword });
       if (reauthenticated.error) throw new Error("Updated customer credentials failed outside the browser.");
       const createArgs = {
         p_template_slug: "lavender-dreams",

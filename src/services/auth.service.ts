@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import type { AuthResponse, AuthUser } from "@/types/auth";
-import type { User } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { reportCustomerAuthFailure } from "@/lib/auth/customer-auth-errors";
 
 export function mapAuthUser(user: User): AuthUser {
   const fullName = user.user_metadata?.full_name;
@@ -29,11 +30,18 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     return null;
   }
 
+  return readCustomerProfile(supabase, user);
+}
+
+export async function readCustomerProfile(supabase: SupabaseClient, user: User): Promise<AuthUser> {
   const identity = mapAuthUser(user);
-  const { data: profile } = await supabase.from("profiles")
+  const { data: profile, error, status } = await supabase.from("profiles")
     .select("full_name,contact_email,avatar_url,preferred_language")
     .eq("id", user.id).maybeSingle();
-  if (!profile) return identity;
+  if (!profile) {
+    reportCustomerAuthFailure("customer_profile_read", error ? { ...error, status } : { code: "profile_missing", status });
+    return identity;
+  }
 
   const name = profile.full_name?.trim();
   return {

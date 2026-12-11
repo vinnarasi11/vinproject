@@ -27,7 +27,8 @@ export default function LavenderDreams({
   details,
   design,
 }: TemplateProps) {
-  const reducedMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = prefersReducedMotion || design.animation === "none";
 
   return (
     <section
@@ -40,6 +41,7 @@ export default function LavenderDreams({
       <TemplateDecorations
         variant="birthday"
         color={design.primaryColor}
+        animated={design.animation !== "none"}
       />
 
       <div className="relative mx-auto flex max-w-sm justify-center gap-3">
@@ -56,7 +58,7 @@ export default function LavenderDreams({
             }
             transition={{
               duration: 3 + index * 0.4,
-              repeat: Infinity,
+              repeat: 0,
               delay: index * 0.2,
             }}
           >

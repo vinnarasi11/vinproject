@@ -7,20 +7,18 @@ import {
   Search,
   Eye,
   ArrowRight,
+  RotateCcw,
   X,
   LayoutTemplate,
   Heart,
   Cake,
   Gem,
   PartyPopper,
-  Sparkles,
   Loader2,
 } from "lucide-react";
 
 import { toast } from "sonner";
-
-
-import { getCurrentUser } from "@/services/auth.service";
+import { TemplateMotif } from "./templates/TemplateDecorations";
 
 import type {
   InvitationTemplate,
@@ -29,7 +27,6 @@ import type {
 
 interface TemplateGalleryProps {
   initialCategory?: string;
-  withinDashboard?: boolean;
   templates: InvitationTemplate[];
 }
 
@@ -70,7 +67,6 @@ const categoryLabels: Record<EventCategory, string> = {
 
 export default function TemplateGallery({
   initialCategory,
-  withinDashboard = false,
   templates,
 }: TemplateGalleryProps) {
   const router = useRouter();
@@ -88,6 +84,7 @@ export default function TemplateGallery({
 
   const [previewTemplate, setPreviewTemplate] =
     useState<InvitationTemplate | null>(null);
+  const [previewReplay, setPreviewReplay] = useState(0);
 
   const [loadingTemplate, setLoadingTemplate] =
     useState<string | null>(null);
@@ -111,20 +108,12 @@ export default function TemplateGallery({
   // SUPABASE AUTHENTICATION
   // ==========================================
 
-  async function handleUseTemplate(templateId: string) {
+  function handleUseTemplate(templateId: string) {
     if (loadingTemplate) return;
 
     setLoadingTemplate(templateId);
 
     try {
-      if (!withinDashboard && !await getCurrentUser()) {
-        toast.info("Please sign in to create an invitation.");
-
-        router.push("/login");
-
-        return;
-      }
-
       setPreviewTemplate(null);
 
       router.push(
@@ -149,61 +138,18 @@ export default function TemplateGallery({
   }
 
   return (
-    <section className="min-h-screen bg-[#FAF8FF]">
+    <section className="min-h-screen overflow-hidden rounded-2xl border border-stone-200 bg-[#fcfaff]">
 
-      {/* HERO SECTION */}
-
-      <div className="relative overflow-hidden border-b
-                      border-violet-100 bg-gradient-to-br
-                      from-violet-50 via-white to-purple-100">
-
-        <div className="pointer-events-none absolute
-                        -right-24 -top-24 h-80 w-80
-                        rounded-full bg-purple-200/40 blur-3xl" />
-
-        <div className="pointer-events-none absolute
-                        -bottom-24 -left-24 h-80 w-80
-                        rounded-full bg-pink-200/30 blur-3xl" />
-
-        <div className="relative mx-auto max-w-7xl
-                        px-6 py-16 text-center md:py-24">
-
-          <div className="mb-6 inline-flex items-center
-                          gap-2 rounded-full border
-                          border-violet-200 bg-white
-                          px-4 py-2 text-sm font-medium
-                          text-violet-700">
-
-            <Sparkles className="h-4 w-4" />
-
-            Beautifully crafted invitations
-
-          </div>
-
-          <h1 className="text-4xl font-bold tracking-tight
-                         text-gray-900 md:text-6xl">
-
-            Find your perfect
-
-            <span className="block text-violet-600">
-              invitation template
-            </span>
-
+      <div className="border-b border-stone-200 bg-[#f1e8fc]">
+        <div className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-14">
+          <h1 className="text-4xl font-semibold tracking-tight text-[#2b1b33] md:text-5xl">
+            Invitation templates
           </h1>
-
-          <p className="mx-auto mt-6 max-w-2xl
-                        text-base leading-relaxed
-                        text-gray-500 md:text-lg">
-
-            Discover elegant invitation designs for weddings,
-            birthdays, engagements and every special
-            celebration in your life.
-
+          <p className="mt-3 max-w-2xl leading-7 text-stone-700">
+            Choose a design for your event, then personalize the details and share it with your guests.
           </p>
 
-          {/* SEARCH BAR */}
-
-          <div className="relative mx-auto mt-10 max-w-xl">
+          <div className="relative mt-6 max-w-xl">
 
             <Search className="absolute left-5 top-1/2
                                h-5 w-5 -translate-y-1/2
@@ -218,7 +164,7 @@ export default function TemplateGallery({
               }
               placeholder="Search invitation templates..."
               className="h-14 w-full rounded-2xl border
-                         border-violet-100 bg-white
+                         border-stone-200 bg-white
                          pl-14 pr-12 text-gray-700
                          shadow-sm outline-none
                          transition focus:border-violet-400
@@ -246,12 +192,12 @@ export default function TemplateGallery({
 
       {/* TEMPLATE CONTENT */}
 
-      <div className="mx-auto max-w-7xl px-6 py-12">
+      <div className="mx-auto max-w-7xl px-6 py-8 md:px-10">
 
         {/* CATEGORY FILTERS */}
 
         <div className="mb-10 flex flex-wrap
-                        items-center justify-center gap-3">
+                        items-center gap-3">
 
           {categories.map((category) => {
             const Icon = category.icon;
@@ -272,8 +218,8 @@ export default function TemplateGallery({
                             text-sm font-medium transition-all
                             ${
                               isActive
-                                ? "border-violet-600 bg-violet-600 text-white shadow-md"
-                                : "border-gray-200 bg-white text-gray-600 hover:border-violet-300 hover:text-violet-600"
+                                ? "border-[#381761] bg-[#381761] text-white"
+                                : "border-gray-200 bg-white text-gray-600 hover:border-violet-300 hover:text-[#381761]"
                             }`}
               >
 
@@ -297,7 +243,7 @@ export default function TemplateGallery({
             <h2 className="text-2xl font-bold text-gray-900">
 
               {selectedCategory === "all"
-                ? "Explore Templates"
+                ? "All templates"
                 : `${categoryLabels[
                     selectedCategory as EventCategory
                   ]} Templates`}
@@ -320,7 +266,7 @@ export default function TemplateGallery({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-sm font-medium text-violet-600
+              className="text-sm font-medium text-[#381761]
                          hover:text-violet-800"
             >
               Clear filters
@@ -341,10 +287,9 @@ export default function TemplateGallery({
 
               <article
                 key={template.id}
-                className="group overflow-hidden rounded-3xl
-                           border border-gray-100 bg-white
-                           shadow-sm transition-all duration-300
-                           hover:-translate-y-1 hover:shadow-xl"
+                className="group overflow-hidden rounded-xl
+                           border border-stone-200 bg-white
+                           shadow-sm transition-shadow hover:shadow-md"
               >
 
                 {/* TEMPLATE PREVIEW */}
@@ -393,9 +338,7 @@ export default function TemplateGallery({
                       color: template.accent,
                     }}
                   >
-
-                    <Sparkles className="mx-auto mb-5
-                                         h-7 w-7" />
+                    <div className="mb-4"><TemplateMotif variant={template.category} size={26} /></div>
 
                     <p className="mb-4 text-[10px]
                                   font-semibold uppercase
@@ -490,7 +433,7 @@ export default function TemplateGallery({
                                  border-gray-200 text-gray-600
                                  transition hover:border-violet-300
                                  hover:bg-violet-50
-                                 hover:text-violet-600"
+                                 hover:text-[#381761]"
                     >
 
                       <Eye className="h-5 w-5" />
@@ -505,10 +448,10 @@ export default function TemplateGallery({
                       }
                       className="flex min-h-11 flex-1
                                  items-center justify-center
-                                 gap-2 rounded-xl bg-violet-600
+                                 gap-2 rounded-xl bg-[#381761]
                                  px-3 py-2 text-sm font-semibold
                                  text-white transition
-                                 hover:bg-violet-700
+                                 hover:bg-[#321c3d]
                                  disabled:cursor-not-allowed
                                  disabled:opacity-60"
                     >
@@ -570,9 +513,9 @@ export default function TemplateGallery({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="mt-6 rounded-xl bg-violet-600
+              className="mt-6 rounded-xl bg-[#381761]
                          px-6 py-3 font-medium text-white
-                         hover:bg-violet-700"
+                         hover:bg-[#321c3d]"
             >
 
               Explore all templates
@@ -663,13 +606,14 @@ export default function TemplateGallery({
                     color: previewTemplate.accent,
                   }}
                 >
-
-                  <Sparkles className="mx-auto mb-8 h-10 w-10" />
+                  <div className="mb-5">
+                    <TemplateMotif key={previewReplay} variant={previewTemplate.category} size={38} />
+                  </div>
 
                   <p className="mb-5 text-xs font-medium
                                 uppercase tracking-[0.3em]">
 
-                    You are warmly invited
+                    You are invited
 
                   </p>
 
@@ -692,8 +636,6 @@ export default function TemplateGallery({
                     {previewTemplate.sampleSubtitle}
 
                   </p>
-
-                  <Heart className="mx-auto mt-8 h-7 w-7" />
 
                 </div>
 
@@ -725,34 +667,18 @@ export default function TemplateGallery({
 
                 </p>
 
-                <div className="my-7 space-y-4">
+                <p className="mt-6 text-sm leading-6 text-stone-600">
+                  Customize the wording, colors, and images for your event.
+                </p>
 
-                  {[
-                    "Fully customizable invitation",
-                    "Personalized event details",
-                    "Custom colours and images",
-                    "Mobile-friendly design",
-                    "Guest RSVP support",
-                    "Shareable invitation link",
-                  ].map((feature) => (
-
-                    <div
-                      key={feature}
-                      className="flex items-center gap-3
-                                 text-sm text-gray-600"
-                    >
-
-                      <Sparkles className="h-4 w-4
-                                           shrink-0
-                                           text-violet-500" />
-
-                      {feature}
-
-                    </div>
-
-                  ))}
-
-                </div>
+                <button
+                  type="button"
+                  className="my-5 inline-flex min-h-10 w-fit items-center gap-2 rounded-md text-sm font-semibold text-violet-800 hover:underline motion-reduce:hidden"
+                  onClick={() => setPreviewReplay((replay) => replay + 1)}
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  Replay animation
+                </button>
 
                 <button
                   type="button"
@@ -760,12 +686,12 @@ export default function TemplateGallery({
                   onClick={() =>
                     handleUseTemplate(previewTemplate.id)
                   }
-                  className="flex min-h-14 w-full
+                  className="mt-2 flex min-h-14 w-full
                              items-center justify-center
-                             gap-3 rounded-xl bg-violet-600
+                             gap-3 rounded-xl bg-[#381761]
                              px-5 py-3 font-semibold
                              text-white transition
-                             hover:bg-violet-700
+                             hover:bg-[#321c3d]
                              disabled:opacity-60"
                 >
 
@@ -777,19 +703,13 @@ export default function TemplateGallery({
                     </>
                   ) : (
                     <>
-                      Customize This Template
+                      Customize template
 
                       <ArrowRight className="h-5 w-5" />
                     </>
                   )}
 
                 </button>
-
-                {!withinDashboard && (
-                  <p className="mt-4 text-center text-xs text-gray-500">
-                    Sign in to personalize your invitation.
-                  </p>
-                )}
 
               </div>
 

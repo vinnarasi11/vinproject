@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   Clock,
   XCircle,
-  Sparkles,
   MapPin,
   MessageSquare,
   Bell,
@@ -201,7 +200,7 @@ export default function DashboardContent() {
       description: "Total guest responses",
       icon: MessageSquare,
       iconClass:
-        "bg-blue-100 text-blue-600",
+        "bg-violet-100 text-violet-600",
     },
     {
       label: "Confirmed Guests",
@@ -304,7 +303,7 @@ export default function DashboardContent() {
       description: "View and share invitations",
       href: "/dashboard/invitations",
       icon: Mail,
-      color: "bg-blue-100 text-blue-600",
+      color: "bg-violet-100 text-violet-600",
     },
   ];
 
@@ -313,7 +312,7 @@ export default function DashboardContent() {
   // ====================================================
 
   return (
-    <main className="min-w-0 space-y-8">
+    <div className="min-w-0 space-y-8">
 
       {/* ============================================= */}
       {/* PAGE HEADER */}
@@ -321,7 +320,7 @@ export default function DashboardContent() {
 
       {user?.needsName && <CustomerNameForm />}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="studio-page-heading flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet-600">
@@ -352,7 +351,7 @@ export default function DashboardContent() {
       {/* WELCOME BANNER */}
       {/* ============================================= */}
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-violet-600 to-purple-500 p-7 text-white sm:p-10">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-950 via-violet-800 to-purple-700 p-7 text-white sm:p-10">
 
         <div
           aria-hidden="true"
@@ -366,21 +365,13 @@ export default function DashboardContent() {
 
         <div className="relative max-w-2xl">
 
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium">
-            <Sparkles size={15} />
-            Your Creative Space
-          </div>
-
           <h2 className="text-3xl font-semibold leading-tight sm:text-4xl">
             Welcome back,{" "}
             {user?.needsName ? "Guest" : user?.name || "Guest"}!
           </h2>
 
           <p className="mt-4 max-w-lg text-sm leading-7 text-violet-100">
-            Every celebration deserves a beautiful
-            invitation. Create memorable experiences,
-            share them with your loved ones and manage
-            everything in one place.
+            Pick up a draft, review guest responses, or start an invitation for your next event.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -1217,35 +1208,6 @@ export default function DashboardContent() {
 
       </section>
 
-      {/* ============================================= */}
-      {/* DEVELOPMENT NOTICE */}
-      {/* ============================================= */}
-
-      <section className="flex items-start gap-4 rounded-2xl border border-violet-100 bg-violet-50 p-5">
-
-        <Sparkles
-          size={22}
-          className="mt-1 shrink-0 text-violet-600"
-        />
-
-        <div>
-
-          <h3 className="text-sm font-semibold text-violet-800">
-            Invite Studio — Development Mode
-          </h3>
-
-          <p className="mt-2 text-xs leading-6 text-violet-600">
-            Invitations and guest responses are
-            currently stored in your browser.
-            Public invitation access, cloud storage
-            and automated reminder delivery will
-            become available after backend integration.
-          </p>
-
-        </div>
-
-      </section>
-
-    </main>
+    </div>
   );
 }

@@ -12,28 +12,28 @@ const categories = [
   {
     title: "Wedding",
     id: "wedding",
-    description: "Celebrate your forever.",
+    description: "Ceremonies and receptions.",
     icon: Heart,
     color: "bg-amber-50 text-amber-800",
   },
   {
     title: "Birthday",
     id: "birthday",
-    description: "Make every year magical.",
+    description: "Birthday parties and milestone events.",
     icon: Cake,
     color: "bg-violet-100 text-violet-800",
   },
   {
     title: "Engagement",
     id: "engagement",
-    description: "A beautiful new beginning.",
+    description: "Engagement parties and announcements.",
     icon: Gem,
     color: "bg-pink-50 text-pink-800",
   },
   {
     title: "Celebration",
     id: "celebration",
-    description: "Every moment deserves joy.",
+    description: "Dinners, anniversaries, and gatherings.",
     icon: PartyPopper,
     color: "bg-emerald-50 text-emerald-800",
   },
@@ -41,18 +41,14 @@ const categories = [
 
 export default function Categories() {
   return (
-    <section className="section-container py-24">
+    <section id="collections" aria-labelledby="collections-heading" className="section-container scroll-mt-20 py-24">
       <div className="mb-12 text-center">
-        <p className="text-xs font-semibold tracking-[0.2em] text-violet-700">
-          EVERY OCCASION
-        </p>
-
-        <h2 className="mt-4 text-4xl text-primary-dark md:text-5xl">
-          What are you celebrating?
+        <h2 id="collections-heading" className="text-4xl text-neutral-950 md:text-5xl">
+          Invitation <span className="text-violet-700">Collections</span>
         </h2>
 
         <p className="mt-4 text-gray-500">
-          Find the perfect invitation for your special moment.
+          Choose an occasion and sign in to browse its invitation designs.
         </p>
       </div>
 
@@ -63,8 +59,8 @@ export default function Categories() {
           return (
             <Link
               key={category.id}
-              href={`/templates?category=${category.id}`}
-              className="group rounded-3xl border border-gray-100 p-5 transition-all hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg md:p-8"
+              href={`/dashboard/templates?category=${category.id}`}
+              className="group rounded-3xl border border-violet-100 bg-white p-5 transition-all hover:-translate-y-1 hover:border-violet-200 hover:shadow-lg md:p-8"
             >
               <div
                 className={`inline-flex rounded-2xl p-4 ${category.color}`}
@@ -72,7 +68,7 @@ export default function Categories() {
                 <Icon size={28} strokeWidth={1.5} />
               </div>
 
-              <h3 className="mt-6 text-xl font-semibold text-primary-dark">
+              <h3 className="mt-6 text-xl font-semibold text-neutral-950">
                 {category.title}
               </h3>
 
@@ -82,7 +78,7 @@ export default function Categories() {
 
               <ArrowUpRight
                 size={19}
-                className="mt-6 text-violet-600 transition-transform group-hover:translate-x-1"
+                className="mt-6 text-violet-700 transition-transform group-hover:translate-x-1"
               />
             </Link>
           );

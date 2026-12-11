@@ -36,7 +36,6 @@ export default function AccountSettings() {
 
   return (
     <section className="mx-auto max-w-xl rounded-3xl border border-violet-100 bg-white p-5 sm:p-8">
-      <h1 className="mb-5 text-2xl font-semibold text-gray-900">Account Settings</h1>
       <h2 className="mb-4 text-lg font-semibold">Change password</h2>
       <form onSubmit={submit} className="space-y-4">
         <PasswordField name="currentPassword" label="Current password" />

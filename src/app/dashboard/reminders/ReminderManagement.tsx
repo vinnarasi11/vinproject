@@ -518,8 +518,8 @@ export default function ReminderManagement() {
       label: "Scheduled",
       value: scheduledCount,
       icon: CalendarClock,
-      color: "text-blue-600",
-      bg: "bg-blue-100",
+      color: "text-violet-600",
+      bg: "bg-violet-100",
     },
     {
       label: "Cancelled",
@@ -531,11 +531,11 @@ export default function ReminderManagement() {
   ];
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
 
       {/* Page header */}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div data-page="reminders" className="studio-page-heading flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">
             Reminders
@@ -1024,7 +1024,7 @@ export default function ReminderManagement() {
                     <span
                       className={`rounded-full px-3 py-1.5 text-xs font-medium ${
                         reminder.status === "scheduled"
-                          ? "bg-blue-100 text-blue-700"
+                          ? "bg-violet-100 text-violet-700"
                           : "bg-gray-100 text-gray-600"
                       }`}
                     >
@@ -1130,6 +1130,6 @@ export default function ReminderManagement() {
         )}
 
       </section>
-    </main>
+    </div>
   );
 }

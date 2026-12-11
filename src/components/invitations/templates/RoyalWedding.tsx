@@ -23,6 +23,7 @@ export default function RoyalWedding({
       <TemplateDecorations
         variant="wedding"
         color={design.primaryColor}
+        animated={design.animation !== "none"}
       />
 
       <div

@@ -43,7 +43,7 @@ const features = [
 
 export default function Features() {
   return (
-    <section id="about" className="scroll-mt-24 bg-cream py-24">
+    <section id="about" className="scroll-mt-24 bg-violet-50 py-24">
       <div className="section-container">
         <div className="mb-12 text-center">
           <p className="text-xs font-semibold tracking-widest text-violet-700">

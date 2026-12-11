@@ -177,8 +177,8 @@ export default function GuestManagement() {
       label: "Confirmed Guests",
       value: confirmedGuests,
       icon: UserCheck,
-      color: "text-blue-600",
-      bg: "bg-blue-100",
+      color: "text-violet-600",
+      bg: "bg-violet-100",
     },
     {
       label: "Reminder Opt-ins",
@@ -205,7 +205,7 @@ export default function GuestManagement() {
 
     try {
       downloadCSV(
-        "invite-studio-guests.csv",
+        "kv-studio-guests.csv",
         [
           "Guest Name",
           "Phone",
@@ -239,11 +239,11 @@ export default function GuestManagement() {
   }
 
   return (
-    <main className="space-y-7">
+    <div className="space-y-7">
 
       {/* Header */}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div data-page="guests" className="studio-page-heading flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
         <div>
           <h1 className="text-3xl font-bold text-gray-900">
@@ -638,6 +638,6 @@ export default function GuestManagement() {
 
       )}
 
-    </main>
+    </div>
   );
 }

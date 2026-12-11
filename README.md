@@ -23,16 +23,18 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 ## Customer and administrator setup
 
 - Apply migrations in order. For an existing hosted database, verify its migration history first. Apply migration 012 before deploying the email-and-password admin sign-in flow.
-- Keep hosted self-registration disabled until Phase 3 supplies verified phone signup. Leave the Phone provider enabled for existing accounts and require phone confirmation on the hosted project. For local development, use the checked-in Supabase CLI config and set `ALLOW_UNVERIFIED_PHONE_SIGNUP=true` alongside a loopback Supabase URL. Customer sign-in is at `/login` and local registration is at `/signup`.
+- Customer sign-in is at `/login`, registration at `/signup`, and SMS password recovery at `/forgot-password`. Configure phone confirmation and SMS delivery for hosted registration, and apply migration 019 for password recovery. See [Customer authentication setup and testing](docs/CUSTOMER_AUTH.md).
 - Apply [migration 004](supabase/migrations/004_account_sign_in_state.sql) to backfill and maintain each account's latest successful sign-in in the server-only account_sign_in_state table. Supabase Auth stores the phone and password hash in auth.users.
 - Enable **Require current password** in hosted Supabase Auth before exposing the account settings pages. The checked-in CLI configuration enables it locally.
 - Set `SUPABASE_SERVICE_ROLE_KEY` in the server environment for administrator management, published image delivery, and Storage cleanup. Keep it out of public environment variables.
 - Open /admin directly and sign in with an existing Super Administrator account. Administrator sign-in uses its existing email and password.
 - To give an existing email-only customer phone access, edit the same account in Users and set a phone number and password. Their invitations stay attached to their account.
+- Apply migration 018 to restrict catalog reads to signed-in accounts. Templates added in the administrator's Templates section appear in the customer dashboard and invitation builder.
+- Set `INVITE_SUPPORT_EMAIL` to the public support address before building the app to enable the landing page's Contact Us email link.
 
 ## Hosted authentication tests
 
-See [Hosted Supabase authentication verification](docs/HOSTED_AUTH_TESTS.md) for the isolated project setup, fixture safety, and deployment gate.
+See [Local and isolated tests](docs/CUSTOMER_AUTH.md#local-and-isolated-tests) for the test project setup and fixture safety.
 
 ## Learn More
 

@@ -63,9 +63,9 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-violet-100 via-white to-purple-100 p-6">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-violet-950 via-[#321650] to-violet-800 p-6">
 
-      <div className="w-full max-w-md rounded-3xl border border-violet-100 bg-white p-8 shadow-xl md:p-10">
+      <div className="studio-enter w-full max-w-md rounded-2xl border border-violet-100 bg-white p-8 shadow-xl md:p-10">
 
         <Link
           href="/"
@@ -88,7 +88,7 @@ export default function AdminLoginPage() {
           </h1>
 
           <p className="mt-3 text-sm text-gray-500">
-            Sign in to manage Invite Studio.
+            Sign in to manage KV Studio.
           </p>
 
         </div>
