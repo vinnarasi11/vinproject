@@ -9,10 +9,14 @@ import PasswordField from "./PasswordField";
 
 const field = "mt-2 h-12 w-full rounded-lg border border-stone-300 bg-white px-3 text-stone-900 focus-visible:outline-violet-700";
 
-export default function LoginForm({ signup = false, collection }: { signup?: boolean; collection?: EventCategory }) {
+export default function LoginForm({ signup = false, collection, errorMessage }: {
+  signup?: boolean;
+  collection?: EventCategory;
+  errorMessage?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(errorMessage ?? "");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,8 +29,6 @@ export default function LoginForm({ signup = false, collection }: { signup?: boo
       if (result.signedIn) {
         router.replace(collection ? `/dashboard/templates?category=${encodeURIComponent(collection)}` : "/dashboard");
         router.refresh();
-      } else if (result.checkEmail) {
-        router.replace("/check-email");
       } else {
         setMessage(result.message);
       }

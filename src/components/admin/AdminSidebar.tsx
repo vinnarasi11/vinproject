@@ -244,7 +244,7 @@ export default function AdminSidebar({
 
         {/* Bottom Section */}
 
-        <div className="border-t border-gray-100 p-4">
+        <div className="mt-auto shrink-0 border-t border-gray-100 p-4">
 
           <button
             type="button"

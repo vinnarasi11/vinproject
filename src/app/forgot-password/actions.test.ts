@@ -1,87 +1,69 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { requestCustomerRecovery, resetCustomerPassword, verifyCustomerRecovery } from "./actions";
+import { requestCustomerRecovery, resetCustomerPassword } from "./actions";
 
 const mocks = vi.hoisted(() => ({
-  rpc: vi.fn(),
-  getCookie: vi.fn(),
-  setCookie: vi.fn(),
-  signInWithOtp: vi.fn(),
-  verifyOtp: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  getClaims: vi.fn(),
+  updateUser: vi.fn(),
   signOut: vi.fn(),
-  updateUserById: vi.fn(),
 }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: mocks.getCookie, set: mocks.setCookie }) }));
-vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({ rpc: mocks.rpc, auth: { admin: { updateUserById: mocks.updateUserById } } }),
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: vi.fn(async () => ({ auth: mocks })),
 }));
-vi.mock("@/lib/supabase/server", () => ({ createIsolatedAuthClient: () => ({ auth: mocks }) }));
+vi.mock("@/lib/auth/email-callback", () => ({
+  emailAuthCallbackUrl: vi.fn(async () => "https://studio.example/auth/callback"),
+}));
 vi.mock("@/lib/auth/customer-auth-errors", () => import("../../lib/auth/customer-auth-errors"));
 vi.mock("@/schemas/auth", () => import("../../schemas/auth"));
-vi.mock("@/schemas/phone", () => import("../../schemas/phone"));
 
-const phone = "+12025550100";
-const form = (values: Record<string, string>) => {
+function form(values: Record<string, string>) {
   const result = new FormData();
   for (const [key, value] of Object.entries(values)) result.set(key, value);
   return result;
-};
+}
 
-describe("customer password recovery", () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "unit-test-key");
-  });
+const validPassword = { password: "NewPassword9", confirmPassword: "NewPassword9" };
 
+describe("customer email password recovery", () => {
+  beforeEach(() => vi.resetAllMocks());
   afterEach(() => vi.unstubAllEnvs());
 
-  it("asks Supabase to send an OTP without creating an account and returns the same response for an ineligible number", async () => {
-    const request = form({ countryCode: "+1", mobile: "2025550100" });
-    mocks.rpc.mockResolvedValueOnce({ data: false, error: null });
-    await expect(requestCustomerRecovery(request)).resolves.toEqual({ phone });
-    expect(mocks.signInWithOtp).not.toHaveBeenCalled();
-    mocks.rpc.mockResolvedValueOnce({ data: true, error: null });
-    mocks.signInWithOtp.mockResolvedValue({ error: null });
-    await expect(requestCustomerRecovery(request)).resolves.toEqual({ phone });
-    expect(mocks.signInWithOtp).toHaveBeenCalledWith({ phone, options: { channel: "sms", shouldCreateUser: false } });
-  });
-
-  it("rejects invalid and expired codes without issuing a password-reset grant", async () => {
-    await expect(verifyCustomerRecovery(form({ phone, code: "012" }))).resolves.toMatchObject({ message: expect.any(String) });
-    expect(mocks.verifyOtp).not.toHaveBeenCalled();
-    mocks.rpc.mockResolvedValueOnce({ data: true });
-    mocks.verifyOtp.mockResolvedValueOnce({ error: { code: "otp_expired" } });
-    await expect(verifyCustomerRecovery(form({ phone, code: "012345" }))).resolves.toMatchObject({ message: expect.stringContaining("expired") });
-    expect(mocks.setCookie).not.toHaveBeenCalled();
-  });
-
-  it("validates phone ownership, revokes the temporary session and issues only a hashed single-use grant", async () => {
-    mocks.rpc.mockResolvedValue({ data: true });
-    mocks.verifyOtp.mockResolvedValue({ data: {
-      user: { id: "verified-id", phone: "12025550100", phone_confirmed_at: "2024-01-01" },
-      session: { access_token: "mock-token" },
-    } });
-    mocks.signOut.mockResolvedValue({ error: null });
-    await expect(verifyCustomerRecovery(form({ phone, code: "012345" }))).resolves.toEqual({ verified: true });
-    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
-    expect(mocks.rpc).toHaveBeenLastCalledWith("issue_customer_recovery_grant", {
-      p_user_id: "verified-id", p_token_hash: expect.stringMatching(/^[0-9a-f]{64}$/),
+  it("requests a recovery link through the configured auth callback", async () => {
+    mocks.resetPasswordForEmail.mockResolvedValue({ error: null });
+    await expect(requestCustomerRecovery(form({ email: " Customer@Example.invalid " })))
+      .resolves.toEqual({ sent: true });
+    expect(mocks.resetPasswordForEmail).toHaveBeenCalledWith("customer@example.invalid", {
+      redirectTo: "https://studio.example/auth/callback",
     });
-    expect(mocks.setCookie).toHaveBeenCalledWith(
-      "kv-customer-password-recovery", expect.stringMatching(/^[\w-]{43}$/),
-      expect.objectContaining({ httpOnly: true, sameSite: "strict", maxAge: 300 }),
-    );
-    expect(mocks.updateUserById).not.toHaveBeenCalled();
   });
 
-  it("requires a live grant and uses the verified account ID rather than any submitted identity", async () => {
-    const request = form({ password: "NewPassword9", confirmPassword: "NewPassword9", userId: "untrusted-id" });
-    await expect(resetCustomerPassword(request)).resolves.toMatchObject({ restart: true });
-    mocks.getCookie.mockReturnValue({ value: "a".repeat(43) });
-    mocks.rpc.mockResolvedValueOnce({ data: null }).mockResolvedValueOnce({ data: "verified-id" });
-    await expect(resetCustomerPassword(request)).resolves.toMatchObject({ restart: true });
-    expect(mocks.updateUserById).not.toHaveBeenCalled();
-    mocks.updateUserById.mockResolvedValue({ error: null });
-    await expect(resetCustomerPassword(request)).resolves.toEqual({ reset: true });
-    expect(mocks.updateUserById).toHaveBeenCalledWith("verified-id", { password: "NewPassword9" });
+  it("returns the same response for unknown accounts and rejects invalid email", async () => {
+    mocks.resetPasswordForEmail.mockResolvedValue({ error: { code: "user_not_found", status: 404 } });
+    await expect(requestCustomerRecovery(form({ email: "customer@example.invalid" })))
+      .resolves.toEqual({ sent: true });
+    await expect(requestCustomerRecovery(form({ email: "" })))
+      .resolves.toMatchObject({ message: "Enter a valid email address." });
+    expect(mocks.resetPasswordForEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("requires a verified recovery session before changing a password", async () => {
+    mocks.getClaims.mockResolvedValue({ data: { claims: { amr: [{ method: "password" }] } }, error: null });
+    await expect(resetCustomerPassword(form(validPassword)))
+      .resolves.toMatchObject({ message: expect.stringContaining("valid password reset link") });
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+
+    await expect(resetCustomerPassword(form({ ...validPassword, confirmPassword: "MismatchPassword9" })))
+      .resolves.toMatchObject({ message: "Passwords do not match." });
+    expect(mocks.getClaims).toHaveBeenCalledTimes(1);
+  });
+
+  it("updates the password only for a recovery claim and clears the local session", async () => {
+    mocks.getClaims.mockResolvedValue({ data: { claims: { amr: [{ method: "recovery" }] } }, error: null });
+    mocks.updateUser.mockResolvedValue({ error: null });
+    mocks.signOut.mockResolvedValue({ error: null });
+    await expect(resetCustomerPassword(form(validPassword))).resolves.toEqual({ reset: true });
+    expect(mocks.updateUser).toHaveBeenCalledWith({ password: "NewPassword9" });
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 });

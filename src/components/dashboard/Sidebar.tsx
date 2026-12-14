@@ -88,7 +88,7 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-r border-violet-100 bg-[#fcfaff] p-5 lg:min-h-screen lg:w-64">
+    <aside className="flex w-full shrink-0 flex-col border-r border-violet-100 bg-[#fcfaff] p-5 lg:sticky lg:top-0 lg:h-screen lg:w-64">
 
       <Link
         href="/dashboard"
@@ -110,7 +110,7 @@ export default function Sidebar() {
         WORKSPACE
       </p>
 
-      <nav className="space-y-2">
+      <nav className="space-y-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
 
         {menu.map((item) => {
           const Icon = item.icon;
@@ -150,7 +150,7 @@ export default function Sidebar() {
 
       </nav>
 
-      <div className="mt-2">
+      <div className="mt-2 lg:mt-auto lg:shrink-0">
 
         <button
           onClick={handleLogout}
